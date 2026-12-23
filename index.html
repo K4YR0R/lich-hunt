@@ -686,7 +686,7 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  case'aura':{const r=o.r*area;addFx({k:'ring',x:p.x,y:p.y,r,c:col,t:.3,follow:1});around(p.x,p.y,r,e=>hurt(e,dmg,opts));break}
  case'nova':{const r=o.r*area*(ev?1.4:1);G.zones.push({k:'nova',x:p.x,y:p.y,cur:6,max:r,dmg,c:col,hit:new Set(),opts,t:9});break}
  case'zone':for(let i=0;i<n;i++){const t=pick(G.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<150));if(d.id==='d2'&&!t)continue;const x=p.x+R(-Math.max(24,VW*.43),Math.max(24,VW*.43)),y=p.y+R(-Math.max(24,VH*.40),Math.max(24,VH*.40));
-  G.zones.push({k:'pool',x,y,r:o.r*area,dmg,t:o.dur*s.dur,total:o.dur*s.dur,tick:0,c:col,icon:d.icon,opts})}break;
+  if(d.id==='a1'){const T=.48;G.shots.push({x:p.x,y:p.y-2,vx:(x-p.x)/T,vy:(y-p.y+2)/T,lob:1,acid:1,T,age:0,life:T,icon:d.icon,c:col,r:o.r*area,dmg,dur:o.dur*s.dur,opts});}else G.zones.push({k:'pool',x,y,r:o.r*area,dmg,t:o.dur*s.dur,total:o.dur*s.dur,tick:0,c:col,icon:d.icon,opts})}break;
  case'chain':{if(!target)return false;const seen=new Set();let from={x:p.x,y:p.y};const jumps=o.n+w.lv+s.multi*2+(fx==='big'?14:0);let e=target;
   for(let i=0;i<jumps&&e;i++){seen.add(e);addFx({k:'bolt',x:from.x,y:from.y,x2:e.x,y2:e.y,c:col,t:.18});from={x:e.x,y:e.y};hurt(e,dmg,opts);e=nearest(from.x,from.y,80,seen)}break}
  case'strike':{const c=n+(fx==='big'?6:0);if(!G.en.length)return false;for(let i=0;i<c;i++){const vis=G.en.filter(e=>Math.abs(e.x-p.x)<VW/2&&Math.abs(e.y-p.y)<VH/2);const t=pick(vis);const x=t?t.x:p.x+R(-VW/3,VW/3),y=t?t.y:p.y+R(-VH/3,VH/3);
@@ -724,7 +724,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  updateLichSpells(dt);
  /* снаряды */
  for(const b of G.shots){b.life-=dt;
-  if(b.lob){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.life<=0){explode(b.x,b.y,b.r,b.dmg,b.c,b.opts);if(b.fx==='burn')G.zones.push({k:'pool',x:b.x,y:b.y,r:b.r*.8,dmg:b.dmg*.2,t:2.5*s.dur,tick:0,c:'#e8813a',opts:{}})}continue}
+  if(b.lob){b.age+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.life<=0){if(b.acid){G.zones.push({k:'pool',x:b.x,y:b.y,r:b.r,dmg:b.dmg,t:b.dur,total:b.dur,tick:0,c:b.c,icon:b.icon,opts:b.opts});burst(b.x,b.y,b.c,9,45);addFx({k:'ring',x:b.x,y:b.y,r:b.r,c:b.c,t:.25});}else{explode(b.x,b.y,b.r,b.dmg,b.c,b.opts);if(b.fx==='burn')G.zones.push({k:'pool',x:b.x,y:b.y,r:b.r*.8,dmg:b.dmg*.2,t:2.5*s.dur,tick:0,c:'#e8813a',opts:{}})}}continue}
   if(b.g)b.vy+=b.g*dt;
   if(b.returnUp){const lowerEdge=p.y+VH/2-18,upperEdge=p.y-VH/2-24;if(!b.returning&&b.y>=lowerEdge){b.returning=true;b.vy=-45;b.returnAccel=520;b.g=0;b.hit.clear();b.pierce=999;}if(b.returning){b.vy=Math.max(-460,b.vy-b.returnAccel*dt);if(b.y<=upperEdge)b.life=0;}}
   if(b.back){b.t+=dt;const sp=Math.hypot(b.vx,b.vy);if(b.t>.55){const dx=p.x-b.x,dy=p.y-b.y,l=Math.hypot(dx,dy)||1;b.vx+=dx/l*600*dt;b.vy+=dy/l*600*dt;const v=Math.hypot(b.vx,b.vy);if(v>230){b.vx*=230/v;b.vy*=230/v}if(l<10)b.life=0}else{b.vx*=1-1.4*dt;b.vy*=1-1.4*dt}
@@ -927,7 +927,7 @@ function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmooth
   if(z.k==='strike')put(ICON[z.icon],z.x,z.y-z.delay*220,0,1)}
  for(const b of G.shots){
   if(b.fireFist){const f=FIRE_FIST_FRAMES.length?FIRE_FIST_FRAMES[(G.t*13|0)%FIRE_FIST_FRAMES.length]:null;if(f){cx.save();cx.translate(X(b.x),Y(b.y));cx.rotate(b.ang);cx.drawImage(f,-13,-7.65,26,15.3);cx.restore()}else{circle(b.x,b.y,5,'#ff7138',.8,1)}continue;}
-  if(b.lob){const h=Math.sin(Math.PI*b.age/b.T)*30;shadow(b.x,b.y,4);put(ICON[b.icon],b.x,b.y-h,b.age*9,.8)}
+  if(b.lob){const h=Math.sin(Math.PI*b.age/b.T)*30;shadow(b.x,b.y,4);put(ICON[b.icon],b.x,b.y-h,b.age*(b.acid?14:9),b.acid?1.05:.8)}
   else if(b.thorn){cx.save();cx.translate(X(b.x),Y(b.y));cx.rotate(b.ang);const r=b.r*(b.fx==='pierce'?.85:1);cx.fillStyle='#402b20';cx.beginPath();cx.moveTo(r*2,0);cx.lineTo(-r*1.5,-r);cx.lineTo(-r*.8,0);cx.lineTo(-r*1.5,r);cx.closePath();cx.fill();cx.fillStyle='#c38b53';cx.beginPath();cx.moveTo(r*1.7,0);cx.lineTo(-r,-r*.75);cx.lineTo(-r*.5,0);cx.closePath();cx.fill();cx.fillStyle='#8a5a34';cx.beginPath();cx.moveTo(r*1.7,0);cx.lineTo(-r*.5,0);cx.lineTo(-r,r*.75);cx.closePath();cx.fill();cx.restore()}
   else if(b.icon)put(ICON[b.icon],b.x,b.y,b.spin?time*14:b.ang+.785,clamp(b.r/6,.7,2))
   else if(b.arrow){cx.strokeStyle=b.c;cx.lineWidth=Math.max(1,b.r-1);cx.beginPath();cx.moveTo(X(b.x),Y(b.y));cx.lineTo(X(b.x-Math.cos(b.ang)*9),Y(b.y-Math.sin(b.ang)*9));cx.stroke()}
@@ -1034,6 +1034,7 @@ function enterMobileFullscreen(){
  }
 }
 const PATCH_NOTES=[
+ {version:'Анимация алхимика',items:['Кислотная колба теперь летит по дуге, разбивается и оставляет кислотную лужу.']},
  {version:'Тест',items:['тест']},
  {version:'Иконки и монеты',items:['Обновлена иконка Чумного поля некроманта.','Золотые монеты стали круглее и немного меньше.']},
  {version:'Чумное поле',items:['Обновлён спрайт Чумного поля некроманта: добавлены пиксельная текстура, мерцающие частицы и светящаяся кромка.']},
