@@ -87,6 +87,16 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
 /* Скрытая админ-панель */
 .admin-panel{width:min(560px,100%);border:3px solid var(--gold);background:var(--panel);padding:16px;box-shadow:0 12px 40px #000b}.admin-panel h2{color:var(--gold)}.admin-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.admin-actions button{min-height:42px}
 .admin-pin{width:min(360px,100%);border:3px solid var(--gold);background:var(--panel);padding:16px;box-shadow:0 12px 40px #000b}.admin-pin-display{font:700 30px monospace;letter-spacing:10px;background:#14111f;border:2px solid var(--edge);padding:12px;min-height:30px}.admin-pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.admin-pin-keys button{min-height:52px;font-size:20px;touch-action:manipulation}.admin-pin-error{color:#ff8585;min-height:20px}
+.hero-choice{display:flex;flex-direction:column;gap:4px;min-width:0}.hero-choice>button{width:100%}.classes .hero-tree{font-size:12px;padding:6px 2px;color:var(--gold);border-color:var(--gold)}
+
+/* Hero tiles: reserve space for the skill-tree button inside each tile. */
+.classes{align-items:stretch;gap:10px}
+.hero-choice{box-sizing:border-box;min-height:145px;padding:8px;border:1px solid #536078;border-radius:12px;background:#20283a;gap:8px;justify-content:space-between}
+.hero-choice:has(button[aria-pressed=true]){border-color:var(--gold);background:#302a42}
+.hero-choice>button[data-c]{flex:1;justify-content:center;min-height:96px;border:0;background:transparent}
+.hero-choice>button[data-c][aria-pressed=true]{background:transparent}
+.classes .hero-tree{min-height:34px;padding:6px 4px;flex-shrink:0;border:1px solid var(--gold);border-radius:7px}
+@media(max-width:620px){.hero-choice{min-height:140px;padding:6px}.classes{gap:7px}}
 </style>
 <canvas id="game"></canvas>
 <div id="hud" hidden>
@@ -224,6 +234,7 @@ const SKELWALK=anim([['..ppp..','.pcycp.','.kwwwk.','.kwkwk.','..kwk..','.wpkpw.
 
 /* значки 12x12 */
 const ICONS={
+ glove:['....kk.kk...','...khk khk..'.replace(/ /g,''),'..khkkhkhk..','..khhkhhkhk.','.kkhhhhhhhk.','khhwhhhhhnk.','khhhhhhhhnk.','.knhhhhhnnk.','..knnnnnnk..','..kyyyyyyk..','..knnnnnnk..','...kkkkkk...'],
  axe:['.....kk.....','...kkggk....','..kgggknk...','.kgwggknk...','.kggggnnk...','..kggkn.....','...kkkn.....','.....nk.....','....nk......','...nk.......','..nk........','.kk.........'],
  axes:['..kk......kk..','.kkggk....kggkk.','kggggkk..kkggggk','kggwwgk..kggwwgk','.kkggk....kggkk.','...knk....knk...','....knk..knk....','.....knkknk.....','......knkn......','.....knkknk.....','....knk..knk....','...knk....knk...','..knk......knk..','.knk........knk.','knk..........knk','kk............kk'],
  sword:['..........kk','.........kwk','........kwgk','.......kwgk.','......kwgk..','..k..kwgk...','..ykkwgk....','...yygk.....','...kyy......','..nnkyk.....','.nnk..k.....','.kk.........'],
@@ -264,9 +275,15 @@ const ICONS={
 // Уникальные пиксельные иконки оружия друида.
 ICONS.dthorn=["...........k", "..........hk", ".........hhk", "........hhnk", ".......hhhnk", "......hhhhnk", ".....hhhhnnk", "....hhhhhnnk", "...khhhhnnnk", "..kknhhnnnnk", ".kknnnnnnkk.", "..kkkkkkk..."];
 ICONS.droot=["....N.........", ".....N........", "......N.......", "......nN......", ".......nN.....", "......NnN.....", "......NnN.....", ".....NnnN.....", ".....NnnN..N..", "....NnnnN.N...", "....NnnnNN....", "...NnnnnN.....", "N..NnnnnN.....", ".NNnnnnnN.....", "..NnnnnN......", "..NhnnnN......", "..NhnnnN......", "..NhnnnN......", "..NhnnnN......", "...NnnnN......", "...NNNN......."];
+ICONS.dodge=['..kkkkkkkk..','.knhhhhhhhk.','.khywwwwhnk.','.khnnnnnnhk.','..khswhshnk.','..khsnynshk.','..khsycyshk.','..khsnynshk.','..khshhnshk.','..khsnynshk.','..khsycyshk.','..khnnnnnhk.','.khywwwwhnk.','.knhhhhhhhk.','..kkkkkkkk..'];
 ICONS.dspirit=['....kk......','..kkGGkk....','.kGwwGGGk...','kGwwccGGGk..','kGwcwwcGGk..','kGGcwwcFGk..','.kGGccFGk...','..kkGGkk....','...kFFk.....','....kk......'];
 const ICON={},ICONURL={};
-for(const k in ICONS){ICON[k]=sprite(ICONS[k],k==='droot'?{...PAL,N:'#343b20',n:'#69733a',h:'#a0a65a'}:PAL);const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const s=ICON[k];const scale=Math.min(4,44/s.width,44/s.height);x.drawImage(s,(48-s.width*scale)/2,(48-s.height*scale)/2,s.width*scale,s.height*scale);ICONURL[k]=c.toDataURL()}
+for(const k in ICONS){ICON[k]=sprite(ICONS[k],k==='dodge'?{...PAL,k:'#35242a',n:'#765034',h:'#d5a567',s:'#f2d89b',w:'#fff0c8',y:'#a96a2c',c:'#397f83'}:k==='droot'?{...PAL,N:'#343b20',n:'#69733a',h:'#a0a65a'}:PAL);const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const s=ICON[k];const scale=Math.min(4,44/s.width,44/s.height);x.drawImage(s,(48-s.width*scale)/2,(48-s.height*scale)/2,s.width*scale,s.height*scale);ICONURL[k]=c.toDataURL()}
+// Dedicated plague-field icon, shared by all weapon UI.
+{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+const pixels=[
+'................','......gg........','.....gGGg...g...','...ggGGGGg.gg...','..gGwwGGGGg.....','.gGwGGGGGGGg....','.gGGGggGGGGg.g..','gGGGg..gGGGGgg..','gGGg....gGGGGg..','.gGGg..gGGGGg...','.gGGGggGGGGg....','..gGGGGGGGg.....','...ggGGGgg......','.....ggg........','..g.........g...','................'];
+const pal={g:'#49305e',G:'#a45cd6',w:'#e7b6ff'};pixels.forEach((r,y)=>[...r].forEach((v,i)=>{if(pal[v]){x.fillStyle=pal[v];x.fillRect(i*3,y*3,3,3)}}));ICON.plague=c;ICONURL.plague=c.toDataURL();}
 const AXE_MIRROR=variant(ICON.axe,'flip');
 // Объединяем оба топора с каждым кадром спрайта берсерка: это единая модель
 // и в игровом мире, и в меню выбора героя.
@@ -297,7 +314,8 @@ const heroImg=(i,size)=>`<img class="px hero-sprite" alt="" width="${size}" heig
 
 /* ---------- артефакты ---------- */
 const ART={
- power:['Перчатка силы','sword','+12% урона',5],haste:['Песочные часы','hour','−8% перезарядки',5],area:['Око простора','eye','+12% области действия',5],
+ dodge:['Печать ускользающего ветра','dodge','+4% шанса уклонения от прямых атак',5],
+ power:['Перчатка силы','glove','+12% урона',5],haste:['Песочные часы','hour','−8% перезарядки',5],area:['Око простора','eye','+12% области действия',5],
  swift:['Перо сокола','feather','+15% скорости снарядов',5],duration:['Кольцо вечности','ring2','+15% длительности эффектов',5],multi:['Зеркальный гримуар','book','+1 снаряд или призыв',2],
  heart:['Сердце титана','heart','+20% макс. здоровья',5],regen:['Флакон жизни','potion','+0.6 здоровья в секунду',5],armor:['Старый щит','shield','−2 урона от врагов',5],
  crit:['Кольцо охотника','ring','+8% шанса крита',5],vamp:['Клык вампира','spear','+4% шанс лечения за убийство',5],magnet:['Магнит','orb','+35% радиуса сбора',5],
@@ -330,7 +348,7 @@ const CLASSES=[
 {name:'Некромант',hp:95,sp:52,perk:'Жатва: убитые иногда восстают скелетами.',key:['Владыка мёртвых','+2 максимальных скелета'],w:[
  W('n1','Призыв скелетов','minion','skull','#efe6d2',10,3,{n:2,dur:5},'multi','Легион мертвецов','Скелеты взрываются при ударе','explode'),
  W('n2','Костяное копьё','proj','spear','#efe6d2',20,1.25,{n:1,sp:190,pierce:3,size:3},'power','Копьё бездны','Пробивает бесконечно','pierce'),
- W('n3','Чумное поле','aura','skull','#a45cd6',8,.7,{r:34},'vamp','Жатва душ','Крадёт жизнь у врагов','heal')]},
+ W('n3','Чумное поле','aura','plague','#a45cd6',8,.7,{r:34},'vamp','Жатва душ','Крадёт жизнь у врагов','heal')]},
 {name:'Маг',hp:85,sp:52,perk:'Тайное знание: +15% урона.',key:['Архимаг','+1 снаряд у всех заклинаний'],w:[
  W('g1','Огненный шар','proj','fire','#e8813a',22,1.5,{n:1,sp:130,size:4,boom:22},'power','Метеор','Чудовищный взрыв с огнём','burn'),
  W('g2','Цепная молния','chain','bolt','#f2e14d',18,1.8,{n:4},'haste','Гнев бури','Молния бьёт по десяткам целей','big'),
@@ -351,6 +369,35 @@ CLASSES.push({name:'Друид',hp:110,sp:57,perk:'Природная сила: 
  W('d1','Лесные шипы','proj','dthorn','#a46d3c',15,1,{n:1,sp:190,pierce:2,size:3},'swift','Терновая буря','Шипы пронзают врагов','pierce'),
  W('d2','Земляные корни','zone','droot','#8a5a34',10,3.2,{n:2,r:20,dur:2.6},'area','Великие корни','Широкая область замедления','slow'),
  W('d3','Рой духов','orbit','dspirit','#a8e8a0',12,6,{n:3,r:34,dur:2.8},'duration','Хоровод природы','Духи восстанавливают здоровье','heal') ]});
+// Смерть — секретный персонаж администратора.
+CLASSES.push({name:'Смерть',hp:140,sp:60,perk:'Тайный герой. Коса смерти наносит 9999 базового урона.',key:['Вечный жнец','Усиление древа навыков'],w:[
+ W('death1','Коса смерти','slash','scythe','#9d83ed',9999,1.3,{r:46},'power','Вечная жатва','Постоянная область вокруг героя наносит урон каждые 0,5 секунды.','knock') ]});
+// Пиксельный жнец: капюшон, череп, плащ и коса входят в каждый кадр.
+(function(){
+ const make=(step)=>{const c=document.createElement('canvas');c.width=40;c.height=40;const x=c.getContext('2d');
+ const rect=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+ const poly=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()};
+ const k='#100e1c',d='#28233c',m='#423859',h='#685780',v='#a28cce',bone='#e5dfc6',gl='#83e5ed';
+ // Рукоять и лезвие косы
+ poly([[28,36],[30,36],[34,6],[32,5]],k);poly([[29,34],[30,34],[33,7],[32,7]],'#886849');
+ poly([[32,4],[25,2],[18,3],[13,7],[20,5],[26,6],[31,9],[35,9],[35,5]],k);
+ poly([[33,5],[26,3],[20,4],[16,6],[23,5],[28,7],[32,8]],'#a9b8cb');rect(31,7,3,2,v);
+ // Чередующиеся шаги
+ rect(13,31,5,step?5:7,k);rect(21,31,5,step?7:5,k);
+ rect(14,32,3,step?3:5,m);rect(22,32,3,step?5:3,m);
+ rect(12,step?35:37,6,2,k);rect(21,step?37:35,6,2,k);
+ poly([[13,16],[24,16],[27,23],[29,34],[24,33],[21,35],[17,33],[10,35],[9,31],[11,22]],k);
+ poly([[14,17],[23,17],[25,23],[27,32],[22,31],[20,33],[17,31],[11,33],[12,24]],d);
+ poly([[15,19],[18,20],[15,30],[12,32]],m);poly([[22,19],[24,23],[25,30],[22,29]],h);
+ // Капюшон и лицо
+ poly([[13,7],[19,5],[24,8],[26,14],[25,19],[21,21],[14,20],[11,16],[11,11]],k);
+ poly([[14,8],[19,7],[23,9],[24,15],[22,18],[15,18],[13,15]],m);
+ rect(15,9,7,2,h);rect(14,12,10,5,k);rect(16,12,6,5,bone);rect(16,13,2,2,k);rect(20,13,2,2,k);rect(17,14,1,1,gl);rect(20,14,1,1,gl);rect(18,16,2,2,'#8e887e');
+ rect(12,20,3,5,k);rect(12,21,2,3,h);rect(25,20,5,4,k);rect(27,20,3,2,bone);rect(17,21,3,2,v);rect(18,22,1,1,gl);
+ return c};
+ const f=[make(0),make(1)];HEROES.push({f,l:f.map(s=>variant(s,'flip')),hit:f.map(s=>variant(s,'white')),hitl:f.map(s=>variant(variant(s,'white'),'flip')),w:40,h:40});
+ const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(f[0],0,0,48,48);ICON.scythe=c;ICONURL.scythe=c.toDataURL();
+})();
 const WMAP={};CLASSES.forEach(c=>c.w.forEach(w=>WMAP[w.id]=w));
 
 /* ---------- дерево навыков ---------- */
@@ -364,6 +411,11 @@ const BRANCHES=[
 const SAVEKEY='pixel-survivors-v1';
 let SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false};
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(SAVEKEY))||{})}catch(e){}
+SAVE.gold=Math.max(0,Number(SAVE.gold)||0); SAVE.upgrades=SAVE.upgrades||{};
+function normalizeGold(){SAVE.gold=Math.max(0,Number(SAVE.gold)||0);if(!SAVE.upgrades||typeof SAVE.upgrades!=='object')SAVE.upgrades={};}
+const UPGRADES=[{id:'power',name:'Урон',desc:'+5% урона',max:10},{id:'xp',name:'Опыт',desc:'+5% получаемого опыта',max:10},{id:'hp',name:'Здоровье',desc:'+5% максимального здоровья',max:10},{id:'pickup',name:'Дальность подбора опыта',desc:'+10% радиуса подбора опыта',max:10},{id:'regen',name:'Регенерация ОЗ',desc:'+0.5 ОЗ в секунду',max:10}];
+const up=(id)=>Math.max(0,Math.min(10,Number(SAVE.upgrades[id])||0));
+const upgradeCost=(id)=>50+up(id)*50;
 const persist=()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE))}catch(e){}};
 const SAVE_FORMAT='pixel-survivors-save';
 function exportSave(){
@@ -392,6 +444,7 @@ function importSaveText(text){
  const data=parsed.format===SAVE_FORMAT?parsed.data:parsed;
  if(!confirm('Заменить текущий прогресс данными из файла? Текущий прогресс будет перезаписан.'))return;
  try{SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false,...data};
+  normalizeGold();
   if(G){G=null;state='menu';$('#hud').hidden=true}
   selected=0;persist();menu();toast('Сохранение успешно загружено')
  }catch(e){toast('Не удалось загрузить сохранение')}
@@ -426,9 +479,33 @@ resize();setTimeout(resize,300);setTimeout(resize,900);
 const TILE=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
  x.fillStyle='#22313a';x.fillRect(0,0,256,256);
  for(let i=0;i<1500;i++){x.fillStyle=r()<.5?'#263842':'#1e2b34';x.fillRect(r()*254|0,r()*254|0,2,2)}
- for(let i=0;i<90;i++){const a=r()*250|0,b=r()*250|0;x.fillStyle='#36564a';x.fillRect(a,b,1,3);x.fillRect(a+2,b+1,1,2);x.fillRect(a-2,b+1,1,2)}
+ for(let i=0;i<55;i++){const a=r()*250|0,b=r()*250|0;x.fillStyle='#36564a';x.fillRect(a,b,1,3);x.fillRect(a+2,b+1,1,2);x.fillRect(a-2,b+1,1,2)}
  const deco=[sprite(['..ddd..','.dgggd.','.dgdgd.','.ddddd.','.dgdgd.','.dgggd.','ddddddd']),sprite(['w....w','wwwwww','w....w']),sprite(['.p.','pyp','.p.','.F.']),sprite(['..dd..','.dggd.','dggggd','dddddd'])];
- x.globalAlpha=.6;for(let i=0;i<14;i++)x.drawImage(deco[i%4],r()*240|0,r()*240|0);return c})();
+ x.globalAlpha=.75;for(let i=0;i<18;i++){const a=r()*240|0,b=r()*240|0;const d=deco[i%4];x.drawImage(d,a,b,Math.max(1,Math.round(d.width*.7)),Math.max(1,Math.round(d.height*.7)));}
+ // Ground ornaments are baked into the tile once, not drawn per frame.
+ // Decorative only: no collision or changes to enemy movement.
+ x.globalAlpha=1;
+ const rect=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+ for(let i=0;i<27;i++){
+  const a=8+(r()*232|0),b=8+(r()*232|0),kind=i%6;
+  x.save();x.translate(a,b);x.scale(.65,.65);x.translate(-a,-b);
+  rect('#1a2730',a-5,b+2,11,3);
+  if(kind===0){ // scattered stones
+   rect('#394953',a-4,b-2,7,5);rect('#52616a',a-3,b-3,4,2);rect('#2a3943',a+1,b,4,3);rect('#45545d',a+4,b+1,2,2);
+  }else if(kind===1){ // pale mushrooms
+   rect('#777a70',a-1,b-2,2,6);rect('#786a83',a-4,b-4,8,3);rect('#aa91ae',a-2,b-5,4,2);rect('#d0b9c8',a-2,b-4,2,1);
+  }else if(kind===2){ // dry branches
+   rect('#594b41',a-5,b,11,2);rect('#69594a',a-2,b-3,2,4);rect('#69594a',a+2,b-2,3,2);rect('#796956',a-5,b-1,3,1);
+  }else if(kind===3){ // little fern
+   rect('#35594b',a-1,b-4,2,8);rect('#47735b',a-5,b-2,4,2);rect('#47735b',a+1,b-4,4,2);rect('#568063',a-3,b-4,2,2);rect('#568063',a+2,b-1,3,2);
+  }else if(kind===4){ // bone fragments
+   rect('#7c8076',a-4,b,8,2);rect('#a0a092',a-5,b-1,2,3);rect('#a0a092',a+3,b-1,2,3);rect('#c0b9a2',a-2,b,4,1);
+  }else{ // small purple flowers
+   rect('#395b4d',a,b-1,2,5);rect('#705f86',a-3,b-4,7,4);rect('#a48db7',a-2,b-5,4,2);rect('#d1b3c9',a,b-3,2,1);
+  }
+  x.restore();
+ }
+ return c})();
 
 /* ---------- состояние забега ---------- */
 let G=null,state='menu',selected=0;
@@ -450,16 +527,17 @@ function stats(){const p=G.p,c=CLASSES[G.ci],t=G.tb,a=id=>p.arts[id]||0,ci=G.ci,
  const s={power:1+.12*a('power')+t.power+(ci===6?.15:0),cd:Math.max(.35,1-.08*a('haste')-t.cd),area:1+.12*a('area')+t.area,swift:1+.15*a('swift'),
   dur:1+.15*a('duration')+(ci===4&&key?.4:0),multi:a('multi')+(ci===6&&key?1:0),maxhp:Math.round(c.hp*(1+.2*a('heart')+t.hpm)),regen:.6*a('regen')+t.regen+(ci===9?.5:0),
   armor:2*a('armor')+t.armor+(ci===1?2:0),crit:.05+.08*a('crit')+t.crit+(ci===7?.1:0)+(ci===8?.08:0)+.04*a('luck')+(ci===8&&key?.25:0),critm:ci===7&&key?3:2,
-  vamp:.04*a('vamp'),magnet:26*(1+.35*a('magnet')),xp:1+.1*a('wisdom')+t.xp,move:c.sp*(1+.09*a('boots')+.05*a('swift')+t.move+(ci===8&&key?.1:0)),luck:.12*a('luck')};
+  dodge:Math.min(.6,.04*a('dodge')+(ci===2&&key?.22:0)),vamp:.04*a('vamp'),magnet:26*(1+.35*a('magnet')),xp:1+.1*a('wisdom')+t.xp,move:c.sp*(1+.09*a('boots')+.05*a('swift')+t.move+(ci===8&&key?.1:0)),luck:.12*a('luck')};
  if(ci===10){s.regen+=.3;s.area+=.15+(key?.25:0)}
  if(ci===0)s.power+=(1-p.hp/s.maxhp)*(key?.9:.4);
+ s.power+=.05*up('power');s.xp+=.05*up('xp');s.maxhp=Math.round(s.maxhp*(1+.05*up('hp')));s.magnet*=1+.1*up('pickup');s.regen+=.5*up('regen');
  return s}
 
 function newRun(ci,saved){
  $('#bAdminMobile').hidden=!adminMobileUnlocked;
  G={ci,t:0,kills:0,tb:treeBonus(ci),p:{x:0,y:0,hp:1,level:1,xp:0,arts:{},weapons:[],face:1,fx:1,fy:0,inv:0,moving:false,revived:false},
   en:[],lichSpells:[],shots:[],zones:[],gems:[],drops:[],fx:[],texts:[],mines:[],turrets:[],pets:[],spawnAcc:0,nextElite:45,nextSwarm:70,bosses:0,bossPoints:0,queue:[],shake:0,won:false,saveT:0,cur:null};
- if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=G.t+20;G.nextSwarm=G.t+40;G.p.inv=2;G.queue=saved.queue||[];
+ if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,endlessStart:saved.endlessStart??saved.t,endlessNext:saved.endlessNext??((saved.endlessStart??saved.t)+180),paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=G.t+20;G.nextSwarm=G.t+40;G.p.inv=2;G.queue=saved.queue||[];
  // Restore the exact living enemy population and their remaining health/positions.
  if(Array.isArray(saved.enemyStates)){
   for(const b of saved.enemyStates){
@@ -474,13 +552,13 @@ function newRun(ci,saved){
   for(const b of ids){const e=spawnLich(b.id);if(b.ratio!=null)e.hp=e.max*Math.max(.001,Math.min(1,b.ratio));if(b.dx!=null){e.x=G.p.x+b.dx;e.y=G.p.y+b.dy}}
  }
  }
- else{G.p.weapons.push({id:CLASSES[ci].w[0].id,lv:1,evo:false,cdt:0});G.p.hp=stats().maxhp;SAVE.runs++}
+ else{G.p.weapons.push({id:CLASSES[ci].w[0].id,lv:1,evo:false,cdt:0});if(ci===11)G.p.arts.power=1;G.p.hp=stats().maxhp;SAVE.runs++}
  // Initialize derived stats before any restored level-up choice can be shown.
  G.s=stats();
  state='play';$('#screen').hidden=true;$('#hud').hidden=false;$('#toast').textContent='';inventory();saveRun();
  if(!saved)toast('Двигайтесь! Оружие бьёт само')
  if(G.queue.length)openChoice()}
-function saveRun(){if(!G||state==='over')return;const p=G.p;SAVE.run={ci:G.ci,t:G.t,kills:G.kills,bosses:G.bosses,bossPoints:G.bossPoints,won:G.won,endless:!!G.endless,paidPoints:G.paidPoints||0,paidKills:G.paidKills||0,queue:G.queue.slice(),enemyStates:G.en.filter(e=>e.hp>0).map(e=>({type:e.type,boss:e.boss||0,splitChild:!!e.splitChild,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),lichStates:G.en.filter(e=>e.d.boss&&e.hp>0).map(e=>({id:e.boss,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),
+function saveRun(){if(!G||state==='over')return;const p=G.p;SAVE.run={ci:G.ci,t:G.t,kills:G.kills,bosses:G.bosses,bossPoints:G.bossPoints,won:G.won,endless:!!G.endless,endlessStart:G.endlessStart,endlessNext:G.endlessNext,paidPoints:G.paidPoints||0,paidKills:G.paidKills||0,queue:G.queue.slice(),enemyStates:G.en.filter(e=>e.hp>0).map(e=>({type:e.type,boss:e.boss||0,splitChild:!!e.splitChild,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),lichStates:G.en.filter(e=>e.d.boss&&e.hp>0).map(e=>({id:e.boss,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),
  p:{x:0,y:0,hp:p.hp,level:p.level,xp:p.xp,arts:{...p.arts},weapons:p.weapons.map(w=>({id:w.id,lv:w.lv,evo:w.evo})),revived:p.revived}};persist()}
 let toastT=0;function toast(s){$('#toast').textContent=s;toastT=3}
 
@@ -493,8 +571,24 @@ function spawn(type,x,y,mult=1){const d=ENEMY[type],m=G.t/60;if(x===undefined){c
  const hpGrowth=m*.22*(1-.1*earlyMid)+m*m*.035;
  const hp=d.hp*(1+hpGrowth)*mult*(d.boss?1:balance);const enemy={type,d,x,y,hp,max:hp,dmg:d.dmg*(1+m*.07),sp:d.sp*(1+Math.min(m*.025,.35))*R(.85,1.15),r:d.r,flash:0,slow:0,frz:0,kx:0,ky:0,t:R(0,9),hits:new Map()};G.en.push(enemy);return enemy}
 function director(dt){const t=G.t;
+ // Endless mode: escalating waves of liches, independent of the normal bosses.
+ if(G.endless && t>=(G.endlessNext??Infinity)){
+  const elapsed=Math.max(0,t-(G.endlessStart??t)), tier=Math.floor(elapsed/120);
+  const alive=G.en.filter(e=>e.boss&&e.hp>0).length;
+  const count=Math.min(1+Math.floor(tier/2),Math.max(0,8-alive));
+  for(let i=0;i<count;i++){
+   // Unlock lich colours in order as endless time increases.
+   const id=tier<2?1:tier<4?2:3, e=spawnLich(id);
+   const scale=1+Math.min(3,tier*.18);e.hp*=scale;e.max*=scale;e.dmg*=1+Math.min(1,tier*.06);
+  }
+  G.endlessNext=t+Math.max(30,75-tier*3);
+  if(count)toast('Волна '+(tier<2?'синих':tier<4?'зелёных':'красных')+' личей: '+count);
+ }
+
  const pool=t<40?['bat','slime']:t<100?['bat','slime','skel','wolf']:t<200?['slime','skel','zombie','bat','wolf','mush']:t<340?['skel','zombie','ghost','wolf','mush','knight','wisp']:['zombie','ghost','skel','wolf','mush','knight','wisp','ghost'];
- G.spawnAcc+=dt*Math.min(1.3+t/28,16);
+ // Fewer enemies early on; smoothly return to the original spawn rate by 120 seconds.
+ const earlySpawn=.55+.45*Math.min(1,Math.max(0,t/120));
+ G.spawnAcc+=dt*Math.min(1.3+t/28,16)*earlySpawn;
  while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pick(pool))}
  if(t>G.nextSwarm){G.nextSwarm+=60;const type=t<200?'bat':'ghost',n=Math.min(28+t/8,80),r=Math.hypot(VW,VH)/2;
   for(let i=0;i<n;i++){const a=i/n*6.283;spawn(type,G.p.x+Math.cos(a)*r,G.p.y+Math.sin(a)*r,.7)}toast('Огромная волна!')}
@@ -527,7 +621,7 @@ function updateLichSpells(dt){const p=G.p;for(const z of G.lichSpells){z.t-=dt;i
   // Зелёная метка оставляет ядовитую лужу; красная — огненную, после мощного взрыва.
   if(z.id===2)G.zones.push({k:'lichpoison',x:z.x,y:z.y,r:z.r,t:4.2,total:4.2,tick:0,c:'#65df69'});
   if(z.id===3){
-   if(Math.hypot(p.x-z.x,p.y-z.y)<=z.r&&!p.godMode&&p.inv<=0){p.hp=Math.max(0,p.hp-Math.max(1,G.s.maxhp*.13-G.s.armor));p.inv=.55;G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}
+   if(Math.hypot(p.x-z.x,p.y-z.y)<=z.r&&!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp=Math.max(0,p.hp-Math.max(1,G.s.maxhp*.13-G.s.armor));G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}
    G.zones.push({k:'lichfire',x:z.x,y:z.y,r:z.r,t:4.2,total:4.2,tick:0,c:'#ff7138',wasInside:Math.hypot(p.x-z.x,p.y-z.y)<=z.r,nextHitAt:G.t+.5});
   }
  }
@@ -550,16 +644,20 @@ function hurt(e,dmg,o={}){if(e.hp<=0)return;const s=G.s;let crit=Math.random()<s
  if(o.heal&&Math.random()<.06)heal(1);
  if(G.texts.length<60&&(crit||Math.random()<.6))G.texts.push({x:e.x,y:e.y-e.r,v:Math.round(dmg),t:.6,c:crit?'#f2c53d':'#fff'});
  snd('hit');if(e.hp<=0)kill(e)}
+function dodgeHit(){if(!G||!G.s.dodge||Math.random()>=G.s.dodge)return false;const p=G.p;if(G.texts.length<60)G.texts.push({x:p.x,y:p.y-10,v:'МИМО',t:.7,c:'#79e0e8'});return true}
 function heal(v){G.p.hp=Math.min(G.s.maxhp,G.p.hp+v)}
 function addFx(o){if(G.fx.length<260){o.max=o.t;G.fx.push(o)}}
 function burst(x,y,color,n=6,sp=60){for(let i=0;i<n;i++){const a=R(0,6.28),v=R(sp*.3,sp);addFx({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:color,t:R(.2,.5)})}}
 function dropGem(x,y,g){if(G.gems.length>350){const o=pick(G.gems);o.v+=GEMS[g].v;o.g=Math.max(o.g,o.v>=48?3:o.v>=14?2:o.v>=3?1:0);return}G.gems.push({x,y,g,v:GEMS[g].v,pull:false,t:R(0,6)})}
 function kill(e){G.kills++;const s=G.s;const col={wolf:'#8c809b',mush:'#a45cd6',knight:'#9aa0b5',wisp:'#e78d43',bat:'#a45cd6',slime:'#6fbf5a',skel:'#efe6d2',zombie:'#2f6b45',ghost:'#79e0e8',gascloud:'#65df69',firegolem:'#e8813a',orc:'#6fbf5a',golem:'#9aa0b5',demon:'#d8434e',lich:'#a45cd6'}[e.type];
  burst(e.x,e.y,col,e.d.elite||e.d.boss?24:5,e.d.elite?110:60);addFx({k:'ghost',x:e.x,y:e.y,a:E[e.type],t:.25});
- if(e.type!=='firegolem')dropGem(e.x,e.y,e.type==='gascloud'?0:e.d.gem);else if(e.splitChild)dropGem(e.x,e.y,0);
+ if(Math.random()<(e.d.boss?1:e.d.elite?.35:.12))G.drops.push({k:'gold',x:e.x-5,y:e.y+4,v:e.d.boss?25:e.d.elite?5:1});
+ const gemChance=e.d.boss?0.65:0.70;
+ const eliteGem=()=>Math.min(GEMS.length-1,(e.type==='gascloud'||e.type==='firegolem'?0:e.d.gem)+(Math.random()<0.65?1:0));
+ if(e.type!=='firegolem'){if(e.d.elite&&!e.d.boss)dropGem(e.x,e.y,eliteGem());else if(Math.random()<gemChance)dropGem(e.x,e.y,e.type==='gascloud'?0:e.d.gem);}else if(e.splitChild)dropGem(e.x,e.y,eliteGem());
  if(e.type==='firegolem'&&!e.splitChild){for(let i=0;i<2;i++){const a=i*Math.PI+R(-.28,.28),child=spawn('firegolem',e.x+Math.cos(a)*10,e.y+Math.sin(a)*10,.5);child.splitChild=true;child.drawScale=.095;}}
  if(e.d.elite && e.type!=='gascloud' && e.type!=='firegolem' && Math.random()<0.5)G.drops.push({k:'chest',x:e.x+8,y:e.y});
- if(e.d.boss){G.bossPoints=(G.bossPoints||0)+(e.boss||1);G.drops.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<4;i++)dropGem(e.x+R(-24,24),e.y+R(-24,24),3);G.shake=.5;if(e.boss===3&&!G.won){G.won=true;const run=G;setTimeout(()=>{if(G===run&&state!=='over')endRun(true)},900)}}
+ if(e.d.boss){G.bossPoints=(G.bossPoints||0)+(e.boss||1);G.drops.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<4;i++)if(Math.random()<gemChance)dropGem(e.x+R(-24,24),e.y+R(-24,24),3);G.shake=.5;if(e.boss===3&&!G.won){G.won=true;const run=G;setTimeout(()=>{if(G===run&&state!=='over')endRun(true)},900)}}
  const r=Math.random();if(r<.007*(1+s.luck*3))G.drops.push({k:'heart',x:e.x,y:e.y});else if(r<.009*(1+s.luck*2))G.drops.push({k:'magnet',x:e.x,y:e.y});
  if(s.vamp&&Math.random()<s.vamp)heal(2);
  if(G.ci===5&&Math.random()<.04&&G.pets.length<8)addPet(10,5,false)}
@@ -570,12 +668,13 @@ function explode(x,y,r,dmg,color,o={}){addFx({k:'ring',x,y,r,c:color,t:.28,fill:
 function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  const dmg=d.dmg*(1+.22*(w.lv-1))*(ev?(d.id.startsWith('d')?1.5:2.1):1);const area=s.area*(ev?(d.id.startsWith('d')?1.1:1.3):1)*(1+.05*(w.lv-1))*(fx==='big'?1.5:1);
  const n=(o.n||1)+s.multi+(w.lv>=3?1:0)*(d.type!=='chain'&&d.type!=='turret')+(ev?2:0)+(G.ci===3&&G.tb.key&&['turret','mine','boomerang'].includes(d.type)?1:0);
- const opts={freeze:fx==='freeze'?1.6:0,heal:fx==='heal',slow:(o.slow||G.ci===4&&['zone','aura'].includes(d.type))?1:0};
+ const opts={freeze:fx==='freeze'?(d.id==='b3'?.8:1.6):0,heal:fx==='heal',slow:(o.slow||G.ci===4&&['zone','aura'].includes(d.type))?1:0};
  const col=ev?'#ffd75e':d.color,target=nearest(p.x,p.y);
  const aim=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx);
  const shot=(a,extra)=>G.shots.push({x:p.x,y:p.y-2,vx:Math.cos(a)*o.sp*s.swift,vy:Math.sin(a)*o.sp*s.swift,dmg,r:(o.size||3)*area*(ev?(d.id==='d1'?.8:1.3):1),pierce:fx==='pierce'?999:(o.pierce||0)+(ev?3:0),life:1.6*s.dur,c:col,hit:new Set(),opts,fx,ang:a,...extra});
+ if(d.id==='death1'&&ev){const r=o.r*area;addFx({k:'ring',x:p.x,y:p.y,r,c:'#b69aff',t:.35,fill:1,follow:1});around(p.x,p.y,r,e=>hurt(e,dmg,{...opts,kx:e.x-p.x,ky:e.y-p.y,k:60}));return;}
  switch(d.type){
- case'slash':{const r=o.r*area,full=ev;const a=d.id==='b1'&&target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx);if(d.id==='b1'&&!ev){const hitArc=(ang,damage)=>around(p.x,p.y,r,e=>{let da=Math.atan2(e.y-p.y,e.x-p.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-p.x,e.y-p.y)>12)return;hurt(e,damage,{...opts,kx:e.x-p.x,ky:e.y-p.y,k:fx==='knock'?140:60})});addFx({k:'dualaxe',x:p.x,y:p.y,a,r,c:col,t:.58,follow:1,secondDelay:.3,hit2:false,dmg:dmg*.55,opts});hitArc(a,dmg*.55);for(let i=1;i<n;i++){const extraA=a,delay=.6+(i-1)*.3;addFx({k:'dualaxe',x:p.x,y:p.y,a:extraA,r,c:col,t:delay+.42,follow:1,single:true,delay,reverse:i%2===0,hitExtra:false,dmg:dmg*.55,opts})}}else{const dirs=full?[null]:(w.lv>=4?[a,a+Math.PI]:[a]);for(const dir of dirs){addFx({k:'slash',x:p.x,y:p.y,a:dir,r,c:col,t:.18,follow:1});around(p.x,p.y,r,e=>{if(dir!==null){let da=Math.atan2(e.y-p.y,e.x-p.x)-dir;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-p.x,e.y-p.y)>12)return}hurt(e,dmg,{...opts,kx:e.x-p.x,ky:e.y-p.y,k:fx==='knock'?140:60})})}}break}
+ case'slash':{const r=o.r*area,full=ev||d.id==='death1';const a=d.id==='b1'&&target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx);if(d.id==='b1'&&!ev){const hitArc=(ang,damage)=>around(p.x,p.y,r,e=>{let da=Math.atan2(e.y-p.y,e.x-p.x)-ang;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-p.x,e.y-p.y)>12)return;hurt(e,damage,{...opts,kx:e.x-p.x,ky:e.y-p.y,k:fx==='knock'?140:60})});addFx({k:'dualaxe',x:p.x,y:p.y,a,r,c:col,t:.58,follow:1,secondDelay:.3,hit2:false,dmg:dmg*.55,opts});hitArc(a,dmg*.55);for(let i=1;i<n;i++){const extraA=a,delay=.6+(i-1)*.3;addFx({k:'dualaxe',x:p.x,y:p.y,a:extraA,r,c:col,t:delay+.42,follow:1,single:true,delay,reverse:i%2===0,hitExtra:false,dmg:dmg*.55,opts})}}else{const dirs=full?[null]:(w.lv>=4?[a,a+Math.PI]:[a]);for(const dir of dirs){addFx({k:'slash',x:p.x,y:p.y,a:dir,r,c:col,t:.18,follow:1});around(p.x,p.y,r,e=>{if(dir!==null){let da=Math.atan2(e.y-p.y,e.x-p.x)-dir;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-p.x,e.y-p.y)>12)return}hurt(e,dmg,{...opts,kx:e.x-p.x,ky:e.y-p.y,k:fx==='knock'?140:60})})}}break}
  case'arc':for(let i=0;i<n;i++)G.shots.push({x:p.x,y:p.y,vx:R(-60,60)+p.fx*40,vy:-o.sp*s.swift*R(.8,1.1),g:260,dmg,r:5*area,pierce:ev||fx==='pierce'?999:2,life:ev?5:2,c:col,hit:new Set(),opts,icon:'axe',spin:1,returnUp:!!ev,returning:false});break;
  case'proj':if(!target)return false;for(let i=0;i<n;i++)shot(aim+(i-(n-1)/2)*.16,{boom:o.boom?o.boom*area*(ev?1.5:1):(fx==='explode'?20:0),icon:d.icon==='spear'?'spear':null,thorn:d.id==='d1',arrow:d.id==='s1'});break;
  case'daggers':if(fx==='star')for(let i=0;i<n+6;i++)shot(i/(n+6)*6.283+G.t,{arrow:1});else{const a=Math.atan2(p.fy,p.fx);for(let i=0;i<n;i++)shot(a+(i-(n-1)/2)*.1,{arrow:1})}break;
@@ -611,7 +710,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  if(ml){p.fx=mx;p.fy=my;if(Math.abs(mx)>.2)p.face=mx<0?-1:1}
  p.inv-=dt;heal(s.regen*dt);
  director(dt);buildGrid();
- for(const w of p.weapons){w.cdt-=dt;if(w.cdt<=0){const d=WMAP[w.id];w.cdMax=d.cd*s.cd*(w.evo?.75:1)*(1-.04*(w.lv-1));w.cdt=fire(w)===false?.2:w.cdMax}}
+ for(const w of p.weapons){w.cdt-=dt;if(w.cdt<=0){const d=WMAP[w.id];w.cdMax=d.cd*s.cd*(w.evo?.75:1)*(1-.04*(w.lv-1));if(w.id==='death1'&&w.evo)w.cdMax=.5;w.cdt=fire(w)===false?.2:w.cdMax}}
  /* враги */
  for(const e of G.en){e.t+=dt;e.flash-=dt;if(e.hp<=0)continue;if(e.d.boss)lichAbility(e,dt);const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1;
   if(e.frz>0)e.frz-=dt;else{const sp=e.sp*(e.slow>0?.5:1);e.x+=dx/l*sp*dt;e.y+=dy/l*sp*dt}e.slow-=dt;
@@ -619,7 +718,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
   around(e.x,e.y,e.r*.5,o=>{if(o!==e){const ax=e.x-o.x,ay=e.y-o.y,d=Math.hypot(ax,ay)||1;e.x+=ax/d*14*dt;e.y+=ay/d*14*dt}});
   if(l<e.r+5&&!p.godMode&&p.inv<=0&&e.frz<=0){p.inv=.55;
    if(G.ci===1&&G.tb.key&&Math.random()<.25)G.texts.push({x:p.x,y:p.y-10,v:'БЛОК',t:.7,c:'#f2c53d'});
-   else if(G.ci===2&&G.tb.key&&Math.random()<.22)G.texts.push({x:p.x,y:p.y-10,v:'МИМО',t:.7,c:'#79e0e8'});
+   else if(dodgeHit()){}
    else{const d=Math.max(1,e.dmg-s.armor);p.hp-=d;G.killer=e.type;G.shake=.2;snd('hurt');burst(p.x,p.y,'#d8434e',8)}}
   if(l>Math.max(VW,VH)*1.3&&!e.d.elite&&!e.d.boss){const a=R(0,6.28),r=Math.hypot(VW,VH)/2+10;e.x=p.x+Math.cos(a)*r;e.y=p.y+Math.sin(a)*r}}
  updateLichSpells(dt);
@@ -631,7 +730,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
   if(b.back){b.t+=dt;const sp=Math.hypot(b.vx,b.vy);if(b.t>.55){const dx=p.x-b.x,dy=p.y-b.y,l=Math.hypot(dx,dy)||1;b.vx+=dx/l*600*dt;b.vy+=dy/l*600*dt;const v=Math.hypot(b.vx,b.vy);if(v>230){b.vx*=230/v;b.vy*=230/v}if(l<10)b.life=0}else{b.vx*=1-1.4*dt;b.vy*=1-1.4*dt}
    b.rehit-=dt;if(b.rehit<=0){b.hit.clear();b.rehit=.4}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;
-  if(b.fireFist){const dx=p.x-b.x,dy=p.y-b.y;if(dx*dx+dy*dy<=(b.r+7)*(b.r+7)){if(!p.godMode&&p.inv<=0){p.inv=.55;p.hp-=Math.max(1,b.dmg-s.armor);G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}b.life=0;}continue;}
+  if(b.fireFist){const dx=p.x-b.x,dy=p.y-b.y;if(dx*dx+dy*dy<=(b.r+7)*(b.r+7)){if(!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp-=Math.max(1,b.dmg-s.armor);G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}b.life=0;}continue;}
   around(b.x,b.y,b.r,e=>{if(b.life<=0||b.hit.has(e))return;b.hit.add(e);
    if(b.boom){explode(b.x,b.y,b.boom,b.dmg,b.c,b.opts);if(b.fx==='burn')G.zones.push({k:'pool',x:b.x,y:b.y,r:b.boom*.7,dmg:b.dmg*.18,t:2*s.dur,tick:0,c:'#e8813a',opts:{}});if(b.pierce--<=0)b.life=0}
    else{hurt(e,b.dmg,{...b.opts,kx:b.vx,ky:b.vy});if(b.pierce--<=0)b.life=0}})}
@@ -675,7 +774,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  /* добыча */
  for(const g of G.gems){g.t+=dt;const dx=p.x-g.x,dy=p.y-g.y,l=Math.hypot(dx,dy)||1;if(l<s.magnet)g.pull=true;if(g.pull){g.sp=(g.sp||60)+500*dt;const st=Math.min(g.sp*dt,l);g.x+=dx/l*st;g.y+=dy/l*st}
   if(l<7){g.got=true;gainXp(g.v*s.xp);snd('gem')}}
- for(const d of G.drops){if(Math.hypot(p.x-d.x,p.y-d.y)<11){d.got=true;if(d.k==='heart'){heal(30);toast('+30 здоровья')}else if(d.k==='magnet'){G.gems.forEach(g=>g.pull=true);toast('Все кристаллы летят к вам')}else openChest()}}
+ for(const d of G.drops){if(Math.hypot(p.x-d.x,p.y-d.y)<11){d.got=true;if(d.k==='gold'){SAVE.gold+=d.v||1;persist();toast('+'+(d.v||1)+' золота')}else if(d.k==='heart'){heal(30);toast('+30 здоровья')}else if(d.k==='magnet'){G.gems.forEach(g=>g.pull=true);toast('Все кристаллы летят к вам')}else openChest()}}
  /* эффекты */
  for(const f of G.fx){f.t-=dt;if(f.k==='dualaxe'&&f.single){f.age=(f.age||0)+dt;if(!f.hitExtra&&f.age>=f.delay){f.hitExtra=true;const px=f.follow?G.p.x:f.x,py=f.follow?G.p.y:f.y;around(px,py,f.r,e=>{let da=Math.atan2(e.y-py,e.x-px)-f.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-px,e.y-py)>12)return;hurt(e,f.dmg,{...f.opts,kx:e.x-px,ky:e.y-py,k:60})})}}else if(f.k==='dualaxe'&&!f.hit2&&f.max-f.t>=f.secondDelay){f.hit2=true;const px=f.follow?G.p.x:f.x,py=f.follow?G.p.y:f.y;around(px,py,f.r,e=>{let da=Math.atan2(e.y-py,e.x-px)-f.a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>1.25&&Math.hypot(e.x-px,e.y-py)>12)return;hurt(e,f.dmg,{...f.opts,kx:e.x-px,ky:e.y-py,k:60})})}if(f.k==='dot'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}}
  for(const t of G.texts){t.t-=dt;t.y-=16*dt}
@@ -782,9 +881,22 @@ function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmooth
   circle(g.x,g.y+by,d.s.width*scale*.65+1,glow,.20,1);
   put(d.s,g.x,g.y+by,0,scale);
  }
- for(const d of G.drops){const s=d.k==='chest'?CHEST:d.k==='heart'?HEART:MAGNET;shadow(d.x,d.y+5,6);if(d.k==='chest')circle(d.x,d.y,10+Math.sin(time*5)*2,'#f2c53d',.3,1);put(s,d.x,d.y+Math.sin(time*4)*1.5)}
+ for(const d of G.drops){if(d.k==='gold'){const x=X(d.x),y=Y(d.y)+Math.sin(time*4)*1.5;cx.fillStyle='#70420e';cx.fillRect(x-2,y-4,4,8);cx.fillRect(x-3,y-2,6,4);cx.fillStyle='#ffd34d';cx.fillRect(x-2,y-3,4,6);cx.fillRect(x-3,y-1,6,2);cx.fillStyle='#fff0a0';cx.fillRect(x-1,y-2,2,2);continue;}const s=d.k==='chest'?CHEST:d.k==='heart'?HEART:MAGNET;shadow(d.x,d.y+5,6);if(d.k==='chest')circle(d.x,d.y,10+Math.sin(time*5)*2,'#f2c53d',.3,1);put(s,d.x,d.y+Math.sin(time*4)*1.5)}
  for(const t of G.turrets){shadow(t.x,t.y+4,6);put(t.f<0?(TURRET.l||(TURRET.l=variant(TURRET,'flip'))):TURRET,t.x,t.y)}
- const plague=p.weapons.find(w=>w.id==='n3');if(plague){const r=WMAP.n3.o.r*G.s.area*(plague.evo?1.3:1)*(1+.05*(plague.lv-1));circle(p.x,p.y,r,'#a45cd6',.08,1);circle(p.x,p.y,r,'#c78cf5',.25);}
+ const harvest=p.weapons.find(w=>w.id==='death1'&&w.evo);if(harvest){const r=WMAP.death1.o.r*G.s.area*1.3*(1+.05*(harvest.lv-1));circle(p.x,p.y,r,'#9d83ed',.12,1);circle(p.x,p.y,r,'#c7a6ff',.65,1);}
+ const plague=p.weapons.find(w=>w.id==='n3');if(plague){const r=WMAP.n3.o.r*G.s.area*(plague.evo?1.3:1)*(1+.05*(plague.lv-1));// Pixel-art plague pool: visual only, the damage radius is unchanged.
+ const px=X(p.x),py=Y(p.y),cell=3,seed=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n)};
+ cx.save();cx.globalAlpha=.14;cx.fillStyle='#241331';cx.beginPath();cx.arc(px,py,r,0,Math.PI*2);cx.fill();cx.restore();
+ const phase=Math.floor(time*5)%8;
+ cx.save();cx.globalAlpha=.48;cx.beginPath();cx.arc(px,py,r,0,Math.PI*2);cx.clip();
+ for(let iy=-Math.ceil(r/cell);iy<=Math.ceil(r/cell);iy++)for(let ix=-Math.ceil(r/cell);ix<=Math.ceil(r/cell);ix++){
+  const h=seed(ix,iy),d=Math.hypot(ix*cell,iy*cell)/r;if(d>1)continue;
+  if(h<.27){cx.fillStyle=h<.09?'rgba(181,104,219,.16)':'rgba(89,43,119,.18)';cx.fillRect(Math.round(px+ix*cell),Math.round(py+iy*cell),cell,cell);}
+  if(h>.94&&d<.9){const k=(phase+Math.floor(h*30))%8;cx.fillStyle=k<4?'#d7a1ed':'#754391';cx.fillRect(Math.round(px+ix*cell),Math.round(py+iy*cell),2,2);}
+ }
+ // Broken, glowing rune-like fragments along the edge.
+ for(let i=0;i<24;i++){const a=i*Math.PI/12,rr=r-2,x=Math.round(px+Math.cos(a)*rr),y=Math.round(py+Math.sin(a)*rr);cx.fillStyle=(i+phase)%4===0?'#e1a9ff':'#8c4eb4';cx.fillRect(x-1,y-1,3,3);}
+ cx.restore();}
  /* актёры по глубине */
  const list=G.en.filter(e=>e.x>camx-30&&e.x<camx+VW+30&&e.y>camy-30&&e.y<camy+VH+30);
  for(const m of G.pets)list.push({pet:1,x:m.x,y:m.y,m});list.push({hero:1,x:p.x,y:p.y});list.sort((a,b)=>a.y-b.y);
@@ -882,10 +994,14 @@ function openAdminPanel(){
  <button id="admLich2">Призвать зелёного Лича</button>
  <button id="admLich3">Призвать красного Лича</button>
  <button id="admChest">Добавить сундук</button>
+ <button id="admGold">+9999 золота</button>
+ <button id="admDeath">${SAVE.deathUnlocked?'Смерть разблокирована':'Разблокировать Смерть'}</button>
  <button class="main" id="admGod">Режим бога: ВЫКЛ</button>
  </div><p><button id="admClose">Закрыть (Esc)</button></p></div>`);
  const close=()=>{if(state==='admin')resume()};
  $('#admClose').onclick=close;
+ $('#admGold').onclick=()=>{if(!G||state!=='admin')return;SAVE.gold+=9999;persist();toast('+9999 золота')};
+ const deathBtn=$('#admDeath');deathBtn.disabled=!!SAVE.deathUnlocked;deathBtn.onclick=()=>{SAVE.deathUnlocked=true;persist();deathBtn.disabled=true;deathBtn.textContent='Смерть разблокирована';toast('Смерть открыта в меню героев')};
  const godBtn=$('#admGod');const updateGod=()=>{godBtn.textContent='Режим бога: '+(G.p.godMode?'ВКЛ':'ВЫКЛ');godBtn.style.borderColor=G.p.godMode?'#72ef9b':'';};updateGod();
  godBtn.onclick=()=>{if(!G||state!=='admin')return;G.p.godMode=!G.p.godMode;if(G.p.godMode)G.p.hp=stats().maxhp;updateGod();saveRun();toast(G.p.godMode?'Режим бога включён':'Режим бога выключен')};
  $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;G.p.level++;G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
@@ -897,7 +1013,7 @@ function pause(){if(state!=='play')return;state='pause';joy=null;saveRun();const
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const weaponItems=p.weapons.map(w=>{const d=WMAP[w.id],art=ART[d.art],ready=evoReady(w);const title=w.evo?d.evo:d.name;const tip=`${title}\n${w.evo?'Эволюционировано':`Уровень ${w.lv}/5`}\n${d.evoText||'Особые свойства оружия.'}\nЭволюция: ${d.name} (5 ур.) + артефакт «${art[0]}» → ${d.evo}${ready?'\nГотово к эволюции: откройте сундук!':''}`;return `<button type="button" class="pause-item" data-tip="${esc(tip)}">${img(d.icon,30)}<span><b>${esc(title)}</b><br><small>${w.evo?'Эволюция':'Уровень '+w.lv+'/5'}${ready?' · готово к эволюции':''}</small></span></button>`}).join('');
  const artItems=Object.keys(p.arts).map(id=>{const a=ART[id];return `<button type="button" class="pause-item" data-tip="${esc(`${a[0]}\n${a[2]}\nУровень ${p.arts[id]}/${a[3]}${a[3]===2?'':' · усиливает характеристики персонажа'}`)}">${img(a[1],30)}<span><b>${esc(a[0])}</b><br><small>Уровень ${p.arts[id]}/${a[3]}</small></span></button>`}).join('');
- show(`<h2>Пауза</h2><p class="dim">Здоровье ${Math.ceil(p.hp)}/${s.maxhp} · Урон ×${s.power.toFixed(2)} · Крит ${Math.round(s.crit*100)}% · Броня ${s.armor}</p>
+ show(`<h2>Пауза</h2><p class="dim">Здоровье ${Math.ceil(p.hp)}/${s.maxhp} · Урон ×${s.power.toFixed(2)} · Крит ${Math.round(s.crit*100)}% · Броня ${s.armor} · Уклонение ${Math.round(s.dodge*100)}%</p>
  <div class="info"><div><h3>Оружие</h3><p class="dim">Наведите курсор или нажмите на предмет, чтобы узнать его свойства и эволюцию.</p><div class="pause-items">${weaponItems||'<p class="dim">Пока нет оружия.</p>'}</div></div><div><h3>Артефакты</h3><div class="pause-items">${artItems||'<p class="dim">Пока нет артефактов.</p>'}</div></div></div>
  <div class="row"><button class="main" id="bRes">Продолжить</button><button id="bExit">Сохранить и выйти</button><button id="bEnd">Завершить забег</button></div>`);
  document.querySelectorAll('.pause-item').forEach(b=>b.onclick=()=>{const was=b.classList.contains('tip-open');document.querySelectorAll('.pause-item.tip-open').forEach(x=>x.classList.remove('tip-open'));if(!was)b.classList.add('tip-open')});
@@ -908,7 +1024,7 @@ function endRun(win){const ci=G.ci;const pts=G.bossPoints||0;
  show(`<h1>${win?'Победа!':'Вы пали'}</h1>${heroImg(ci,96)}<p>${CLASSES[ci].name} · ${fmt(G.t)} · уровень ${G.p.level} · врагов: ${G.kills}</p><p class="tag">Получено очков навыков: ${pts}</p>${!win&&G.killer?`<p>Вас убил: ${enemyNames[G.killer]||G.killer}</p>`:''}
  <div class="row"><button class="main" id="bTree">Дерево навыков</button><button id="bAgain">Ещё раз</button><button id="bMenu">В меню</button>${win?'<button id="bEndless">Бесконечный режим</button>':''}</div>`);
  $('#bTree').onclick=()=>{G=null;tree(ci)};$('#bAgain').onclick=()=>newRun(ci);$('#bMenu').onclick=()=>{G=null;menu()};
- if(win){$('#bEndless').onclick=()=>{G.endless=true;G.p.inv=3;G.p.hp=stats().maxhp;resume();$('#hud').hidden=false;saveRun();toast('Бесконечный режим!')}}}
+ if(win){$('#bEndless').onclick=()=>{G.endless=true;G.endlessStart=G.t;G.endlessNext=G.t+180;G.p.inv=3;G.p.hp=stats().maxhp;resume();$('#hud').hidden=false;saveRun();toast('Бесконечный режим!')}}}
 function enterMobileFullscreen(){
  // Fullscreen hides the mobile browser's top/bottom bars where supported.
  if(!matchMedia('(pointer:coarse)').matches)return;
@@ -917,17 +1033,36 @@ function enterMobileFullscreen(){
   try{const result=el.requestFullscreen({navigationUI:'hide'});if(result&&result.catch)result.catch(()=>{});}catch(_){}
  }
 }
+const PATCH_NOTES=[
+ {version:'Иконки и монеты',items:['Обновлена иконка Чумного поля некроманта.','Золотые монеты стали круглее и немного меньше.']},
+ {version:'Чумное поле',items:['Обновлён спрайт Чумного поля некроманта: добавлены пиксельная текстура, мерцающие частицы и светящаяся кромка.']},
+ {version:'Плитки персонажей',items:['Увеличены плитки выбора персонажей. Кнопка дерева навыков теперь размещается внутри плитки выбранного героя.']},
+ {version:'Меню персонажей',items:['Кнопка дерева навыков теперь находится под выбранным персонажем.']},
+ {version:'Обновление магазина',items:['Улучшение скорости заменено дальностью подбора опыта: +10% за уровень.','Добавлена регенерация ОЗ: +0,5 ОЗ в секунду за уровень.']},
+ {version:'Магазин за золото',items:['В главном меню добавлена отдельная кнопка магазина за золото.','В магазине можно покупать общие улучшения для всех персонажей.','Добавлено золото: шанс выпадения с обычных монстров — 12%, с элитных — 35%, с боссов — 100%.','Подбирайте монеты и тратьте золото в меню общих улучшений.','Общие улучшения для всех героев: урон, опыт, здоровье, дальность подбора опыта и регенерация ОЗ.']},
+ {version:'Обновление бесконечного режима',items:['Добавлены нарастающие волны личей в бесконечном режиме.','Первая волна начинается через 3 минуты.','Первые 4 минуты появляются синие личи, с 4-й до 8-й минуты — зелёные, после 8-й — красные.','Со временем растут количество личей в волне, их здоровье и урон. Одновременно на поле — до 8 личей.','Обновлён внешний вид Печати ускользающего ветра: теперь это старинный свиток с иероглифами.']},
+ {version:'Предыдущее обновление',items:['Оглушение от «Рёва титана» сокращено с 1,6 до 0,8 секунды.','Уменьшен размер декора окружения.']},
+ {version:'Обновление уклонения',items:['Новый артефакт: Печать ускользающего ветра.','Добавлена характеристика «Уклонение»: +4% за уровень, максимум 20%.','При уклонении появляется надпись «МИМО».']},
+];
 function menu(){state='menu';$('#hud').hidden=true;const c=CLASSES[selected],run=SAVE.run;
  show(`<h1 id="gameLogo" style="touch-action:manipulation">Lich Hunt</h1>${adminMobileUnlocked?'<p class="dim">Админ-доступ активирован · кнопка ⚙ появится в забеге</p>':''}<p class="dim">Забегов: ${SAVE.runs} · убито врагов: ${SAVE.kills} · побед: ${SAVE.wins}</p>
  ${run?`<button class="main" id="bCont">Продолжить: ${CLASSES[run.ci].name}, ${fmt(run.t)}, ур. ${run.p.level}</button>`:''}
- <div class="classes">${CLASSES.map((c,i)=>`<button data-c="${i}" aria-pressed="${i===selected}">${heroImg(i,56)}<b>${c.name}</b></button>`).join('')}</div>
+ <div class="classes">${CLASSES.map((c,i)=>i===11&&!SAVE.deathUnlocked?'':`<div class="hero-choice"><button data-c="${i}" aria-pressed="${i===selected}">${heroImg(i,56)}<b>${c.name}</b></button>${i===selected?'<button class="hero-tree" id="bTree">Дерево навыков</button>':''}</div>`).join('')}</div>
  <div class="info"><div><h3>${c.name}</h3><p>Здоровье ${c.hp} · скорость ${c.sp}</p><p>${c.perk}</p><p class="dim">Рекорд: ${fmt(SAVE.best[selected]||0)} · свободных очков: ${SAVE.pts[selected]||0}</p></div>
  <div>${c.w.map((d,i)=>`<div class="weap">${img(d.icon)}<span>${d.name}${i?'':' (стартовое)'}<br><span class="dim">→ ${d.evo}</span></span></div>`).join('')}</div></div>
- <div class="row"><button class="main" id="bStart">В бой</button><button id="bTree">Дерево навыков</button><button id="bHelp">Как играть</button><button id="bSettings">Настройки</button></div>`);
+ <details style="margin:12px auto;max-width:620px;text-align:left;border:1px solid #536078;border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;color:#a8d8ff;font-weight:bold">📜 Патчноуты</summary>${PATCH_NOTES.map((p,i)=>`<div style="margin-top:8px"><b>Патч №${PATCH_NOTES.length-i} · ${p.version}</b><ul style="margin:4px 0;padding-left:20px;font-size:13px">${p.items.map(t=>`<li>${t}</li>`).join('')}</ul>${i===0?'<p style="color:#a8d8ff;font-weight:bold;font-size:13px">Последнее обновление!</p>':''}</div>`).join('')}</details>
+ <div class="row"><button class="main" id="bStart">В бой</button><button id="bGold">🪙 Магазин за золото · ${SAVE.gold}</button><button id="bHelp">Как играть</button><button id="bSettings">Настройки</button></div>`);
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selected=+b.dataset.c;const y=$('#screen').scrollTop;menu();$('#screen').scrollTop=y});
  $('#bStart').onclick=function(){if(SAVE.run&&!this.dataset.sure){this.dataset.sure=1;this.textContent='Начать заново? Сохранённый забег пропадёт';return}enterMobileFullscreen();newRun(selected)};
- $('#bTree').onclick=()=>tree(selected);$('#bHelp').onclick=help;$('#bSettings').onclick=settings;
+ $('#bGold').onclick=goldShop;$('#bTree').onclick=()=>tree(selected);$('#bHelp').onclick=help;$('#bSettings').onclick=settings;
  if(run)$('#bCont').onclick=()=>{enterMobileFullscreen();newRun(run.ci,JSON.parse(JSON.stringify(run)))}}
+function goldShop(){
+ state='menu';$('#hud').hidden=true;
+ show(`<h1>Магазин за золото</h1><p>🪙 Золото: ${SAVE.gold}</p><p class="dim">Улучшения действуют для всех персонажей.</p>
+ ${UPGRADES.map(u=>`<div class="info"><div><h3>${u.name} · ${up(u.id)}/${u.max}</h3><p>${u.desc} за уровень</p><button data-up="${u.id}" ${up(u.id)>=u.max||SAVE.gold<upgradeCost(u.id)?'disabled':''}>${up(u.id)>=u.max?'Максимум':'Купить · '+upgradeCost(u.id)+' золота'}</button></div></div>`).join('')}
+ <button id="goldBack">Назад</button>`);
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,cost=upgradeCost(id);if(up(id)>=10||SAVE.gold<cost)return;SAVE.gold-=cost;SAVE.upgrades[id]=up(id)+1;persist();goldShop()});$('#goldBack').onclick=menu;
+}
 function settings(){
  state='menu';$('#hud').hidden=true;
  show(`<h1>Настройки</h1>
@@ -943,7 +1078,7 @@ function settings(){
   if(!confirm('Точно стереть ВСЕ данные игры в этом браузере? Сначала убедись, что экспортировал сохранение, если хочешь его оставить.'))return;
   if(!confirm('Последнее подтверждение: весь прогресс будет безвозвратно удалён. Продолжить?'))return;
   SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false};
-  try{localStorage.removeItem(SAVEKEY)}catch(e){};persist();selected=0;G=null;state='menu';menu();toast('Все данные игры удалены');
+  normalizeGold();try{localStorage.removeItem(SAVEKEY)}catch(e){};persist();selected=0;G=null;state='menu';menu();toast('Все данные игры удалены');
  };
  $('#bSettingsBack').onclick=menu;
 }
