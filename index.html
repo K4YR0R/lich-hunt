@@ -84,6 +84,14 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
  .cards{grid-template-columns:repeat(3,1fr)}
 }
 
+/* Larger in-game inventory on touch devices */
+@media (pointer:coarse){
+ #inv{left:max(8px,env(safe-area-inset-left));gap:4px;max-height:70%}
+ #inv .slot{padding:3px 6px 3px 3px;gap:6px;min-height:36px}
+ #inv .slot img{width:32px;height:32px}
+ #inv .pips{font-size:14px}
+ #inv .sep{height:8px}
+}
 /* Скрытая админ-панель */
 .admin-panel{width:min(560px,100%);border:3px solid var(--gold);background:var(--panel);padding:16px;box-shadow:0 12px 40px #000b}.admin-panel h2{color:var(--gold)}.admin-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.admin-actions button{min-height:42px}
 .admin-pin{width:min(360px,100%);border:3px solid var(--gold);background:var(--panel);padding:16px;box-shadow:0 12px 40px #000b}.admin-pin-display{font:700 30px monospace;letter-spacing:10px;background:#14111f;border:2px solid var(--edge);padding:12px;min-height:30px}.admin-pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.admin-pin-keys button{min-height:52px;font-size:20px;touch-action:manipulation}.admin-pin-error{color:#ff8585;min-height:20px}
