@@ -618,7 +618,7 @@ function newRun(ci,saved){
  $('#bAdminMobile').hidden=!adminMobileUnlocked;
  G={ci,t:0,kills:0,tb:treeBonus(ci),p:{x:0,y:0,hp:1,level:1,xp:0,arts:{},weapons:[],face:1,fx:1,fy:0,inv:0,moving:false,revived:false},
   en:[],lichSpells:[],shots:[],zones:[],gems:[],drops:[],fx:[],texts:[],mines:[],turrets:[],pets:[],spawnAcc:0,nextElite:45,nextSwarm:70,bosses:0,bossPoints:0,queue:[],shake:0,won:false,saveT:0,cur:null};
- if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,endlessStart:saved.endlessStart??saved.t,endlessNext:saved.endlessNext??((saved.endlessStart??saved.t)+180),paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=saved.nextElite??G.t+20;G.nextSwarm=saved.nextSwarm??G.t+40;G.spawnAcc=saved.spawnAcc||0;G.p.inv=2;G.queue=saved.queue||[];
+ if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,endlessStart:saved.endlessStart??saved.t,endlessNext:saved.endlessNext??((saved.endlessStart??saved.t)+180),paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=saved.nextElite??G.t+20;G.nextSwarm=saved.nextSwarm??G.t+40;G.spawnAcc=saved.spawnAcc||0;G.p.inv=2;G.queue=saved.queue||[];if(G.won&&!G.endless)G.winAt=G.t+.9;
  if(Array.isArray(saved.gems))G.gems=saved.gems.map(g=>({...g,x:G.p.x+g.x,y:G.p.y+g.y}));
  if(Array.isArray(saved.drops))G.drops=saved.drops.map(d=>({...d,x:G.p.x+d.x,y:G.p.y+d.y}));
  // Restore the exact living enemy population and their remaining health/positions.
@@ -741,7 +741,7 @@ function kill(e){discover('monsters',e.type==='lich'?'lich'+(e.boss||1):e.type);
  if(e.type!=='firegolem'){if(e.d.elite&&!e.d.boss)dropGem(e.x,e.y,eliteGem());else if(Math.random()<gemChance)dropGem(e.x,e.y,e.type==='gascloud'?0:e.d.gem);}else if(e.splitChild)dropGem(e.x,e.y,eliteGem());
  if(e.type==='firegolem'&&!e.splitChild){for(let i=0;i<2;i++){const a=i*Math.PI+R(-.28,.28),child=spawn('firegolem',e.x+Math.cos(a)*10,e.y+Math.sin(a)*10,.5);child.splitChild=true;child.drawScale=.095;}}
  if(e.d.elite && e.type!=='gascloud' && e.type!=='firegolem' && Math.random()<0.5)G.drops.push({k:'chest',x:e.x+8,y:e.y});
- if(e.d.boss){G.bossPoints=(G.bossPoints||0)+(e.boss||1);G.drops.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<4;i++)if(Math.random()<gemChance)dropGem(e.x+R(-24,24),e.y+R(-24,24),3);G.shake=.5;if(e.boss===3&&!G.won){G.won=true;const run=G;setTimeout(()=>{if(G===run&&state!=='over')endRun(true)},900)}}
+ if(e.d.boss){G.bossPoints=(G.bossPoints||0)+(e.boss||1);G.drops.push({k:'chest',x:e.x,y:e.y});for(let i=0;i<4;i++)if(Math.random()<gemChance)dropGem(e.x+R(-24,24),e.y+R(-24,24),3);G.shake=.5;if(e.boss===3&&!G.won){G.won=true;G.winAt=G.t+.9}}
  const r=Math.random();if(r<.007*(1+s.luck*3))G.drops.push({k:'heart',x:e.x,y:e.y});else if(r<.009*(1+s.luck*2))G.drops.push({k:'magnet',x:e.x,y:e.y});
  if(s.vamp&&Math.random()<s.vamp)heal(2);
  if(G.ci===5&&Math.random()<.04&&G.pets.length<8)addPet(10,5,false)}
@@ -1280,7 +1280,7 @@ window.addEventListener('beforeunload',()=>saveRun());window.addEventListener('p
 $('#bPause').onclick=e=>{e.target.blur();pause()};$('#bSnd').onclick=e=>{SAVE.mute=!SAVE.mute;persist();e.target.blur()};
 let last=performance.now(),lastHud=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;syncFixedJoystick();
- if(!document.hidden){if(state==='play'&&G){let remaining=dt;while(remaining>0&&state==='play'){const step=Math.min(remaining,1/60);update(step);remaining-=step}}draw();if(G&&now-lastHud>=100){hud();lastHud=now}}
+ if(!document.hidden){if(state==='play'&&G){let remaining=dt;while(remaining>0&&state==='play'){const step=Math.min(remaining,1/60);update(step);if(G&&G.winAt!=null&&G.t>=G.winAt&&state==='play'){G.winAt=null;endRun(true)}remaining-=step}}draw();if(G&&now-lastHud>=100){hud();lastHud=now}}
  requestAnimationFrame(loop)}
 menu();requestAnimationFrame(loop);
 </script>
