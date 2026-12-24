@@ -18,7 +18,7 @@ html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;oversc
 @supports (height:100dvh){html,body{height:100dvh;min-height:100dvh}}
 body{background:var(--night);color:var(--bone);font:16px/1.35 var(--body);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas#game{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;image-rendering:auto;touch-action:none;-webkit-user-select:none;display:block}
-#fixedJoy{position:fixed;z-index:4;left:max(22px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:124px;height:124px;border:3px solid #ffffff55;border-radius:50%;background:#ffffff18;box-shadow:inset 0 0 0 2px #0005;touch-action:none;pointer-events:auto;display:none}
+#fixedJoy{position:fixed;z-index:4;left:max(22px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:124px;height:124px;border:3px solid #ffffff55;border-radius:50%;background:#ffffff18;box-shadow:inset 0 0 0 2px #0005;touch-action:none;pointer-events:auto;display:block}
 #fixedJoy::after{content:'';position:absolute;inset:17px;border:2px solid #ffffff25;border-radius:50%}
 #fixedJoyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:3px solid #ffffffaa;border-radius:50%;background:#e8e5d866;box-shadow:0 3px 8px #0008;pointer-events:none}
 #fixedJoy[hidden]{display:none!important}
@@ -110,7 +110,8 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
 .classes .hero-tree{min-height:34px;padding:6px 4px;flex-shrink:0;border:1px solid var(--gold);border-radius:7px}
 @media(max-width:620px){.hero-choice{min-height:140px;padding:6px}.classes{gap:7px}}
 </style>
-<canvas id="game"></canvas>\n<div id="fixedJoy" hidden aria-label="Фиксированный джойстик"><div id="fixedJoyKnob"></div></div>
+<canvas id="game"></canvas>
+<div id="fixedJoy" hidden aria-label="Фиксированный джойстик"><div id="fixedJoyKnob"></div></div>
 <div id="hud" hidden>
  <div id="xp"><i></i></div>
  <div id="stats"><span id="stTime"></span><span id="stLvl"></span><span id="stKills"></span></div>
