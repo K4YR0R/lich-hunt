@@ -660,11 +660,11 @@ function updateLichSpells(dt){const p=G.p;for(const z of G.lichSpells){z.t-=dt;i
   // Зелёная метка оставляет ядовитую лужу; красная — огненную, после мощного взрыва.
   if(z.id===2)G.zones.push({k:'lichpoison',x:z.x,y:z.y,r:z.r,t:4.2,total:4.2,tick:0,c:'#65df69'});
   if(z.id===3){
-   if(Math.hypot(p.x-z.x,p.y-z.y)<=z.r&&!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp=Math.max(0,p.hp-Math.max(1,G.s.maxhp*.13-G.s.armor));G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}
-   G.zones.push({k:'lichfire',x:z.x,y:z.y,r:z.r,t:4.2,total:4.2,tick:0,c:'#ff7138',wasInside:Math.hypot(p.x-z.x,p.y-z.y)<=z.r,nextHitAt:G.t+.5});
+   if(playerTouchesCircle(p,z.x,z.y,z.r)&&!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp=Math.max(0,p.hp-Math.max(1,G.s.maxhp*.13-G.s.armor));G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}
+   G.zones.push({k:'lichfire',x:z.x,y:z.y,r:z.r,t:4.2,total:4.2,tick:0,c:'#ff7138',wasInside:playerTouchesCircle(p,z.x,z.y,z.r),nextHitAt:G.t+.5});
   }
  }
- if(z.id!==2&&z.id!==3){z.active-=dt;z.tick-=dt;if(z.tick<=0){z.tick=.8;if(Math.hypot(p.x-z.x,p.y-z.y)<z.r&&!p.godMode&&p.inv<=0){p.hp-=Math.max(1,(G.s.maxhp*[0,.10,.055,.12][z.id])-G.s.armor);p.inv=.55;G.killer='lich';snd('hurt');if(z.id===1){p.vx*=.3;p.vy*=.3}}}}
+ if(z.id!==2&&z.id!==3){z.active-=dt;z.tick-=dt;if(z.tick<=0){z.tick=.8;if(playerTouchesCircle(p,z.x,z.y,z.r)&&!p.godMode&&p.inv<=0){p.hp-=Math.max(1,(G.s.maxhp*[0,.10,.055,.12][z.id])-G.s.armor);p.inv=.55;G.killer='lich';snd('hurt');if(z.id===1){p.vx*=.3;p.vy*=.3}}}}
   else { z.active-=dt; }
  }
  // После короткого эффекта взрыва удаляем маркер заклинания; сама лужа живёт отдельно в G.zones.
@@ -737,7 +737,7 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  }return true}
 
 /* ---------- обновление ---------- */
-const PLAYER_HITBOX=36;
+const PLAYER_HITBOX=26;
 function playerTouchesCircle(p,x,y,r){const h=PLAYER_HITBOX/2,dx=Math.max(0,Math.abs(p.x-x)-h),dy=Math.max(0,Math.abs(p.y-y)-h);return dx*dx+dy*dy<=r*r;}
 function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
@@ -785,7 +785,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
   else if(z.k==='lichpoison'||z.k==='lichfire'){
    // Обе лужи имеют общий принцип: урон только игроку, с повтором по таймеру.
    z.t-=dt;
-   const dx=p.x-z.x,dy=p.y-z.y,inside=(dx*dx+dy*dy)<=z.r*z.r;
+   const dx=p.x-z.x,dy=p.y-z.y,inside=playerTouchesCircle(p,z.x,z.y,z.r);
    if(!inside){z.wasInside=false;z.nextHitAt=0;continue;}
    const interval=z.k==='lichfire'?.2:.24;
    // Режим бога полностью блокирует периодический урон от обеих луж.
@@ -946,10 +946,10 @@ function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmooth
  const list=G.en.filter(e=>e.x>camx-30&&e.x<camx+VW+30&&e.y>camy-30&&e.y<camy+VH+30);
  for(const m of G.pets)list.push({pet:1,x:m.x,y:m.y,m});list.push({hero:1,x:p.x,y:p.y});list.sort((a,b)=>a.y-b.y);
  for(const e of list){
-  if(e.hero){const a=HEROES[G.ci],f=p.moving?(time*9|0)%2:0,bob=p.moving?f:(time*2|0)%2*.6;shadow(p.x,p.y+6,6);
+  if(e.hero){const a=HEROES[G.ci],f=p.moving?(time*9|0)%2:0,bob=p.moving?f:(time*2|0)%2*.6;shadow(p.x,p.y+5,4.5);
    if(p.godMode){const gx=X(p.x),gy=Y(p.y),pulse=1+Math.sin(time*3.2)*.045,gr=cx.createRadialGradient(gx,gy,3,gx,gy,25*pulse);gr.addColorStop(0,'rgba(120,245,190,.34)');gr.addColorStop(.58,'rgba(70,220,155,.20)');gr.addColorStop(1,'rgba(55,190,145,0)');cx.save();cx.fillStyle=gr;cx.beginPath();cx.arc(gx,gy,25*pulse,0,6.283);cx.fill();cx.globalAlpha=.72;cx.strokeStyle='#8affc5';cx.lineWidth=1.5;cx.beginPath();cx.arc(gx,gy,20*pulse,0,6.283);cx.stroke();cx.restore();}
    circle(p.x,p.y,11,'#f2e9c0',.07,1);
-   const heroSize=36;cx.drawImage((p.face<0?a.l:a.f)[f],X(p.x-heroSize/2),Y(p.y-heroSize/2-bob),heroSize,heroSize);
+   const heroSize=26;cx.drawImage((p.face<0?a.l:a.f)[f],X(p.x-heroSize/2),Y(p.y-heroSize/2-bob),heroSize,heroSize);
    cx.fillStyle='#000';cx.fillRect(X(p.x)-9,Y(p.y)+10,18,3);cx.fillStyle='#d8434e';cx.fillRect(X(p.x)-8,Y(p.y)+11,Math.max(0,16*p.hp/G.s.maxhp),1)}
   else if(e.pet){const m=e.m,a=m.moving?SKELWALK:SKELPET,f=m.moving?(time*8|0)%2:0;shadow(m.x,m.y+5,4);cx.drawImage((m.f<0?a.l:a.f)[f],X(m.x-3.5),Y(m.y-5)+(m.moving?0:Math.round(Math.sin(time*2+m.x)*.5)));
    const bx=X(m.x)-6,by=Y(m.y)-10,ratio=Math.max(0,Math.min(1,m.t/m.maxLife));
