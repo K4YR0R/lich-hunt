@@ -736,6 +736,8 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  }return true}
 
 /* ---------- обновление ---------- */
+const PLAYER_HITBOX=36;
+function playerTouchesCircle(p,x,y,r){const h=PLAYER_HITBOX/2,dx=Math.max(0,Math.abs(p.x-x)-h),dy=Math.max(0,Math.abs(p.y-y)-h);return dx*dx+dy*dy<=r*r;}
 function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
  if(joy&&Math.hypot(joy.dx,joy.dy)>6){mx=joy.dx;my=joy.dy}
@@ -755,7 +757,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
   if(e.frz>0)e.frz-=dt;else{const sp=e.sp*(e.slow>0?.5:1);e.x+=dx/l*sp*dt;e.y+=dy/l*sp*dt}e.slow-=dt;
   e.x+=e.kx*dt;e.y+=e.ky*dt;e.kx*=Math.pow(.01,dt);e.ky*=Math.pow(.01,dt);
   around(e.x,e.y,e.r*.5,o=>{if(o!==e){const ax=e.x-o.x,ay=e.y-o.y,d=Math.hypot(ax,ay)||1;e.x+=ax/d*14*dt;e.y+=ay/d*14*dt}});
-  if(l<e.r+5&&!p.godMode&&p.inv<=0&&e.frz<=0){p.inv=.55;
+  if(playerTouchesCircle(p,e.x,e.y,e.r)&&!p.godMode&&p.inv<=0&&e.frz<=0){p.inv=.55;
    if(G.ci===1&&G.tb.key&&Math.random()<.25)G.texts.push({x:p.x,y:p.y-10,v:'БЛОК',t:.7,c:'#f2c53d'});
    else if(dodgeHit()){}
    else{const d=Math.max(1,e.dmg-s.armor);p.hp-=d;G.killer=e.type;G.shake=.2;snd('hurt');burst(p.x,p.y,'#d8434e',8)}}
@@ -769,7 +771,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
   if(b.back){b.t+=dt;const sp=Math.hypot(b.vx,b.vy);if(b.t>.55){const dx=p.x-b.x,dy=p.y-b.y,l=Math.hypot(dx,dy)||1;b.vx+=dx/l*600*dt;b.vy+=dy/l*600*dt;const v=Math.hypot(b.vx,b.vy);if(v>230){b.vx*=230/v;b.vy*=230/v}if(l<10)b.life=0}else{b.vx*=1-1.4*dt;b.vy*=1-1.4*dt}
    b.rehit-=dt;if(b.rehit<=0){b.hit.clear();b.rehit=.4}}
   b.x+=b.vx*dt;b.y+=b.vy*dt;
-  if(b.fireFist){const dx=p.x-b.x,dy=p.y-b.y;if(dx*dx+dy*dy<=(b.r+7)*(b.r+7)){if(!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp-=Math.max(1,b.dmg-s.armor);G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}b.life=0;}continue;}
+  if(b.fireFist){const dx=p.x-b.x,dy=p.y-b.y;if(playerTouchesCircle(p,b.x,b.y,b.r)){if(!p.godMode&&p.inv<=0){p.inv=.55;if(!dodgeHit()){p.hp-=Math.max(1,b.dmg-s.armor);G.killer='lich';G.shake=.2;snd('hurt');burst(p.x,p.y,'#ff7138',8)}}b.life=0;}continue;}
   around(b.x,b.y,b.r,e=>{if(b.life<=0||b.hit.has(e))return;b.hit.add(e);
    if(b.boom){explode(b.x,b.y,b.boom,b.dmg,b.c,b.opts);if(b.fx==='burn')G.zones.push({k:'pool',x:b.x,y:b.y,r:b.boom*.7,dmg:b.dmg*.18,t:2*s.dur,tick:0,c:'#e8813a',opts:{}});if(b.pierce--<=0)b.life=0}
    else{hurt(e,b.dmg,{...b.opts,kx:b.vx,ky:b.vy});if(b.pierce--<=0)b.life=0}})}
