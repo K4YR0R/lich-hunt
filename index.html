@@ -525,7 +525,7 @@ function resize(){
  const vv=window.visualViewport;
  const w=Math.max(1,Math.round(vv?.width||document.documentElement.clientWidth||innerWidth||800));
  const h=Math.max(1,Math.round(vv?.height||document.documentElement.clientHeight||innerHeight||600));
- SCALE=Math.max(1.2,Math.min(w,h)/250)*1.10;if(touchDevice)SCALE*=1.20;else SCALE*=1.00;VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
+ SCALE=Math.max(1.2,Math.min(w,h)/250)*1.10;if(touchDevice)SCALE*=1.20;else SCALE*=0.90;VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
  const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
  cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingEnabled=false;
 }
