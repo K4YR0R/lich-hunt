@@ -1142,7 +1142,7 @@ function settings(){
  <div class="info"><div><h3>Удаление данных</h3><p>Удаляет весь прогресс в этом браузере: открытые навыки, очки, рекорды, статистику и текущий забег. Это действие нельзя отменить.</p></div></div>
  <div class="row"><button id="bWipe" style="border-color:#d8434e;color:#ff9b9b">Стереть все данные</button></div>
  <button class="main" id="bSettingsBack">Назад</button>`);
- if(PHONE_MODE)$('#bFixedJoy').onclick=()=>{fixedJoystickEnabled=!fixedJoystickEnabled;try{localStorage.setItem(FIXED_JOY_KEY,fixedJoystickEnabled?'1':'0')}catch(e){};settings()};
+ if(PHONE_MODE)$('#bFixedJoy').onclick=()=>{fixedJoystickEnabled=!fixedJoystickEnabled;joy=null;resetFixedJoyKnob();fixedJoyEl.hidden=true;try{localStorage.setItem(FIXED_JOY_KEY,fixedJoystickEnabled?'1':'0')}catch(e){};settings()};
  $('#bSaveExport').onclick=downloadSave;$('#bSaveCopy').onclick=copySave;$('#bSaveImport').onclick=chooseSaveFile;
  $('#bWipe').onclick=()=>{
   if(!confirm('Точно стереть ВСЕ данные игры в этом браузере? Сначала убедись, что экспортировал сохранение, если хочешь его оставить.'))return;
