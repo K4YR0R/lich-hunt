@@ -1206,10 +1206,10 @@ function tree(ci){state='menu';$('#hud').hidden=true;const c=CLASSES[ci],t=SAVE.
  show(`<h2>${c.name}: дерево навыков</h2>${heroImg(ci,64)}<p>Свободных очков: <b class="tag">${pts}</b></p>
  <div class="tree">${branchesFor(ci).map((br,i)=>`<div class="branch"><h3>${br[0]}</h3>${br[1].map(([name],j)=>`${j?`<span class="link ${t[i]>j?'on':''}"></span>`:''}<button class="node ${t[i]>j?'on':''}" data-b="${i}" data-n="${j}" ${t[i]===j&&pts>=COST[j]?'':'disabled'}>${j===3?`★ ${name}${i===2?`<br><small>${c.key[1]}</small>`:`<br><small>${Object.entries(br[1][j][1]).map(([k,v])=>({power:'Урон',move:'Скорость',hpm:'Здоровье',armor:'Броня',area:'Область',cd:'Перезарядка',regen:'Регенерация',crit:'Крит'}[k]||k)+' +'+(k==='armor'||k==='regen'?v:Math.round(v*100)+'%')).join(' · ')}</small>`}`:name}<br><small>${t[i]>j?'изучено':'цена '+COST[j]}</small></button>`).join('')}</div>`).join('')}</div>
  <p class="dim">Очки дают за победу над личами: 1, 2 и 3 соответственно. Всего 6 за победу.</p>
- <div class="row"><button class="main" id="bBack">Назад</button><button id="bReset">Сбросить и вернуть очки</button></div>`);
+ <div class="row"><button class="main" id="bBack">Назад</button><button id="bReset" ${t.every(n=>n===0)||SAVE.gold<t.reduce((a,b)=>a+b,0)*5?'disabled':''}>Сбросить и вернуть очки · ${t.reduce((a,b)=>a+b,0)*5} золота</button></div>`);
  document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const i=+b.dataset.b,j=+b.dataset.n;SAVE.pts[ci]-=COST[j];const n=[...t];n[i]=j+1;SAVE.tree[ci]=n;persist();snd('lvl');tree(ci)});
  $('#bBack').onclick=()=>{selected=ci;menu()};
- $('#bReset').onclick=()=>{SAVE.pts[ci]=pts+t.reduce((s,n)=>s+COST.slice(0,n).reduce((a,b)=>a+b,0),0);SAVE.tree[ci]=[0,0,0];persist();tree(ci)}}
+ $('#bReset').onclick=()=>{const cost=t.reduce((a,b)=>a+b,0)*5;if(!cost||SAVE.gold<cost)return;SAVE.gold-=cost;SAVE.pts[ci]=pts+t.reduce((s,n)=>s+COST.slice(0,n).reduce((a,b)=>a+b,0),0);SAVE.tree[ci]=[0,0,0];persist();toast('Дерево сброшено');tree(ci)}}
 
 /* ---------- ввод и цикл ---------- */
 let adminBuffer='',adminLastAt=0;
