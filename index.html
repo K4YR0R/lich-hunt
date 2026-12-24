@@ -123,6 +123,7 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
 .hero-choice>button[data-c][aria-pressed=true]{background:transparent}
 .classes .hero-tree{min-height:34px;padding:6px 4px;flex-shrink:0;border:1px solid var(--gold);border-radius:7px}
 @media(max-width:620px){.hero-choice{min-height:140px;padding:6px}.classes{gap:7px}}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:8px;max-width:760px;margin:12px auto}.codex-entry{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:100px;padding:8px}.codex-entry:disabled{opacity:.45}.codex-tip{display:none;position:absolute;z-index:20;bottom:100%;left:0;width:180px;padding:9px;background:#171226;border:1px solid #9d93b8;border-radius:6px;pointer-events:none;text-align:left;font-size:12px}.codex-entry:hover .codex-tip,.codex-entry:focus-visible .codex-tip{display:block}.codex-grid{overflow:visible}
 </style>
 <canvas id="game"></canvas>
 <div id="fixedJoy" hidden aria-label="Фиксированный джойстик"><div id="fixedJoyKnob"></div></div>
@@ -472,6 +473,9 @@ function normalizeGold(){SAVE.gold=Math.max(0,Number(SAVE.gold)||0);if(!SAVE.upg
 const UPGRADES=[{id:'power',name:'Урон',desc:'+5% урона',max:10},{id:'xp',name:'Опыт',desc:'+5% получаемого опыта',max:10},{id:'hp',name:'Здоровье',desc:'+5% максимального здоровья',max:10},{id:'pickup',name:'Дальность подбора опыта',desc:'+10% радиуса подбора опыта',max:10},{id:'regen',name:'Регенерация ОЗ',desc:'+0.5 ОЗ в секунду',max:10}];
 const up=(id)=>Math.max(0,Math.min(10,Number(SAVE.upgrades[id])||0));
 const upgradeCost=(id)=>50+up(id)*50;
+SAVE.codex=SAVE.codex||{monsters:{},weapons:{},evolutions:{},artifacts:{}};
+for(const k of ['monsters','weapons','evolutions','artifacts'])SAVE.codex[k]=SAVE.codex[k]||{};
+function discover(section,id){const bag=SAVE.codex[section];if(!bag[id]){bag[id]=true;persist();}}
 const persist=()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE));return true}catch(e){return false}};
 const SAVE_FORMAT='pixel-survivors-save';
 function exportSave(){
@@ -630,7 +634,7 @@ function newRun(ci,saved){
   for(const b of ids){const e=spawnLich(b.id);if(b.ratio!=null)e.hp=e.max*Math.max(.001,Math.min(1,b.ratio));if(b.dx!=null){e.x=G.p.x+b.dx;e.y=G.p.y+b.dy}}
  }
  }
- else{G.p.weapons.push({id:CLASSES[ci].w[0].id,lv:1,evo:false,cdt:0});if(ci===11)G.p.arts.power=1;G.p.hp=stats().maxhp;SAVE.runs++}
+ else{G.p.weapons.push({id:CLASSES[ci].w[0].id,lv:1,evo:false,cdt:0});discover('weapons',CLASSES[ci].w[0].id);if(ci===11){G.p.arts.power=1;discover('artifacts','power');}G.p.hp=stats().maxhp;SAVE.runs++}
  // Initialize derived stats before any restored level-up choice can be shown.
  G.s=stats();
  state='play';$('#screen').hidden=true;$('#hud').hidden=false;$('#toast').textContent='';inventory();saveRun();
@@ -728,7 +732,7 @@ const AXE_TORNADO=new Image();AXE_TORNADO.src='data:image/png;base64,iVBORw0KGgo
 function addFx(o){if(G.fx.length<260){o.max=o.t;G.fx.push(o)}}
 function burst(x,y,color,n=6,sp=60){for(let i=0;i<n;i++){const a=R(0,6.28),v=R(sp*.3,sp);addFx({k:'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:color,t:R(.2,.5)})}}
 function dropGem(x,y,g){if(G.gems.length>350){const o=pick(G.gems);o.v+=GEMS[g].v;o.g=Math.max(o.g,o.v>=48?3:o.v>=14?2:o.v>=3?1:0);return}G.gems.push({x,y,g,v:GEMS[g].v,pull:false,t:R(0,6)})}
-function kill(e){G.kills++;const s=G.s;const col={wolf:'#8c809b',mush:'#a45cd6',knight:'#9aa0b5',wisp:'#e78d43',bat:'#a45cd6',slime:'#6fbf5a',skel:'#efe6d2',zombie:'#2f6b45',ghost:'#79e0e8',gascloud:'#65df69',firegolem:'#e8813a',orc:'#6fbf5a',golem:'#9aa0b5',demon:'#d8434e',lich:'#a45cd6'}[e.type];
+function kill(e){discover('monsters',e.type==='lich'?'lich'+(e.boss||1):e.type);G.kills++;const s=G.s;const col={wolf:'#8c809b',mush:'#a45cd6',knight:'#9aa0b5',wisp:'#e78d43',bat:'#a45cd6',slime:'#6fbf5a',skel:'#efe6d2',zombie:'#2f6b45',ghost:'#79e0e8',gascloud:'#65df69',firegolem:'#e8813a',orc:'#6fbf5a',golem:'#9aa0b5',demon:'#d8434e',lich:'#a45cd6'}[e.type];
  burst(e.x,e.y,col,e.type==='firegolem'?3:e.d.elite||e.d.boss?24:5,e.type==='firegolem'?18:e.d.elite?110:60);addFx({k:'ghost',x:e.x,y:e.y,a:E[e.type],t:.25});
  if(Math.random()<(e.d.boss?1:e.d.elite?.35:.12))G.drops.push({k:'gold',x:e.x-5,y:e.y+4,v:e.d.boss?25:e.d.elite?5:1});
  const gemChance=e.d.boss?0.65:0.70;
@@ -894,18 +898,18 @@ function openChoice(){const kind=G.queue[0];let list=kind==='weapon'?weaponChoic
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>choose(+b.dataset.i))}
 function choose(i){const c=G.cur&&G.cur[i];if(!c||state!=='choice')return;const p=G.p;
  if(c.t==='art'){
-  const before=stats().maxhp;p.arts[c.id]=c.lv;G.s=stats();
+  discover('artifacts',c.id);const before=stats().maxhp;p.arts[c.id]=c.lv;G.s=stats();
   if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);
  }
  else if(c.t==='weapon')giveWeapon(c.id);else p.hp=Math.min(stats().maxhp,p.hp+40);
  G.queue.shift();G.cur=null;inventory();saveRun();if(G.queue.length)openChoice();else resume()}
-function giveWeapon(id){const w=G.p.weapons.find(w=>w.id===id);if(w)w.lv++;else G.p.weapons.push({id,lv:1,evo:false,cdt:0})}
+function giveWeapon(id){discover('weapons',id);const w=G.p.weapons.find(w=>w.id===id);if(w)w.lv++;else G.p.weapons.push({id,lv:1,evo:false,cdt:0})}
 function openChest(){const p=G.p;let title,body,icon;const ready=p.weapons.find(evoReady);
- if(ready){const d=WMAP[ready.id];ready.evo=true;ready.cdt=0;title='ЭВОЛЮЦИЯ!';icon=d.id==='b1'?'shattered':d.id==='b2'?'whirlaxes':d.icon;body=`<h3>${d.name} → ${d.evo}</h3><p>${d.evoText}</p>`;snd('evo')}
+ if(ready){const d=WMAP[ready.id];ready.evo=true;discover('evolutions',ready.id);ready.cdt=0;title='ЭВОЛЮЦИЯ!';icon=d.id==='b1'?'shattered':d.id==='b2'?'whirlaxes':d.icon;body=`<h3>${d.name} → ${d.evo}</h3><p>${d.evoText}</p>`;snd('evo')}
  else{const list=weaponChoices().filter(c=>c.lv>1);const c=list.length?pick(list):weaponChoices()[0]||artChoices()[0];title='Сундук';
   if(!c){icon='heart';body='<p>Здоровье восстановлено</p>';p.hp=stats().maxhp}
   else if(c.t==='weapon'){giveWeapon(c.id);icon=WMAP[c.id].icon;body=`<h3>${WMAP[c.id].name}</h3><p>Уровень ${c.lv}</p>`}
-  else{p.arts[c.id]=c.lv;icon=ART[c.id][1];body=`<h3>${ART[c.id][0]}</h3><p>Уровень ${c.lv}</p>`}snd('lvl')}
+  else{discover('artifacts',c.id);p.arts[c.id]=c.lv;icon=ART[c.id][1];body=`<h3>${ART[c.id][0]}</h3><p>Уровень ${c.lv}</p>`}snd('lvl')}
  state='chest';joy=null;inventory();saveRun();
  show(`<h2>${title}</h2>${img(icon,96)}${body}<button class="main" id="ok">Забрать</button>`);$('#ok').onclick=()=>{if(G.queue.length)openChoice();else resume()}}
 function inventory(){const p=G.p;let h='';
@@ -1167,11 +1171,39 @@ function menu(){state='menu';$('#hud').hidden=true;const c=CLASSES[selected],run
  <div class="info"><div><h3>${c.name}</h3><p>Здоровье ${c.hp} · скорость ${c.sp}</p><p>${c.perk}</p><p class="dim">Рекорд: ${fmt(SAVE.best[selected]||0)} · свободных очков: ${SAVE.pts[selected]||0}</p></div>
  <div>${c.w.map((d,i)=>`<div class="weap">${img(d.icon)}<span>${d.name}${i?'':' (стартовое)'}<br><span class="dim">→ ${d.evo}</span></span></div>`).join('')}</div></div>
  <details style="margin:12px auto;max-width:620px;text-align:left;border:1px solid #536078;border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;color:#a8d8ff;font-weight:bold">📜 Патчноуты</summary>${PATCH_NOTES.slice(0,5).map((p,i)=>`<div style="margin-top:8px"><b>Патч №${PATCH_NOTES.length-i} · ${p.version}</b><ul style="margin:4px 0;padding-left:20px;font-size:13px">${p.items.map(t=>`<li>${t}</li>`).join('')}</ul>${i===0?'<p style="color:#a8d8ff;font-weight:bold;font-size:13px">Последнее обновление!</p>':''}</div>`).join('')}</details>
- <div class="row"><button class="main" id="bStart">В бой</button><button id="bGold">🪙 Магазин за золото · ${SAVE.gold}</button><button id="bHelp">Как играть</button><button id="bSettings">Настройки</button></div>`);
+ <div class="row"><button class="main" id="bStart">В бой</button><button id="bGold">🪙 Магазин за золото · ${SAVE.gold}</button><button id="bCodex">Бестиарий</button><button id="bHelp">Как играть</button><button id="bSettings">Настройки</button></div>`);
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selected=+b.dataset.c;const y=$('#screen').scrollTop;menu();$('#screen').scrollTop=y});
  $('#bStart').onclick=function(){if(SAVE.run&&!this.dataset.sure){this.dataset.sure=1;this.textContent='Начать заново? Сохранённый забег пропадёт';return}enterMobileFullscreen();newRun(selected)};
- $('#bGold').onclick=goldShop;$('#bTree').onclick=()=>tree(selected);$('#bHelp').onclick=help;$('#bSettings').onclick=settings;
+ $('#bCodex').onclick=()=>codex('monsters');$('#bGold').onclick=goldShop;$('#bTree').onclick=()=>tree(selected);$('#bHelp').onclick=help;$('#bSettings').onclick=settings;
  if(run)$('#bCont').onclick=()=>{enterMobileFullscreen();newRun(run.ci,JSON.parse(JSON.stringify(run)))}}
+function codex(tab){
+ state='menu';$('#hud').hidden=true;
+ const tabs=[['monsters','Монстры'],['weapons','Оружие'],['artifacts','Артефакты']];
+ const secret=d=>d.id.startsWith('death')&&!SAVE.deathUnlocked;
+ const entries=[];
+ if(tab==='monsters'){
+  for(const [id,d] of Object.entries(ENEMY)){
+   if(id==='lich'){for(let n=1;n<=3;n++){const m=[1,2.2,3.5][n-1],k='lich'+n;entries.push({key:k,section:'monsters',name:['','Синий лич','Зелёный лич','Красный лич'][n],sprite:LICH_LOOKS[n].f[0],stats:'Здоровье: '+Math.round(d.hp*m)+' · Урон: '+Math.round(d.dmg*[.9,1.2,1.1][n-1])+' · Скорость: '+(d.sp*[1.15,1.2075,1.15][n-1]).toFixed(1)});}continue;}
+   entries.push({key:id,section:'monsters',name:enemyNames[id],sprite:E[id]?.f?.[0],stats:'Здоровье: '+d.hp+' · Урон: '+d.dmg+' · Скорость: '+d.sp});
+  }
+ }else if(tab==='weapons'){
+  for(const d of Object.values(WMAP)){if(secret(d))continue;
+   const owner=CLASSES.find(c=>c.w.includes(d));
+   const base='Урон: '+d.dmg+' · Перезарядка: '+d.cd+' с'+(d.o.r?' · Радиус: '+d.o.r:'')+(d.o.n?' · Снарядов: '+d.o.n:'')+(d.o.sp?' · Скорость снаряда: '+d.o.sp:'');
+   entries.push({key:d.id,section:'weapons',name:d.name,icon:d.icon,stats:base+' · Класс: '+owner.name});
+   entries.push({key:d.id,section:'evolutions',name:d.evo,icon:d.id==='b1'?'shattered':d.id==='b2'?'whirlaxes':d.icon,stats:'Эволюция: '+d.evoText+' · Базовый урон эволюции: '+Math.round(d.dmg*(d.id.startsWith('d')?1.5:2.1)*1.88)+' · Требуется: '+ART[d.art][0]});
+  }
+ }else{for(const [id,a] of Object.entries(ART))entries.push({key:id,section:'artifacts',name:a[0],icon:a[1],stats:a[2]+' за уровень · Максимум: '+a[3]});}
+ const unlocked=e=>!!SAVE.codex[e.section]?.[e.key];
+ show('<h1>Бестиарий</h1><div class="row">'+tabs.map(([id,label])=>'<button data-codextab="'+id+'" '+(tab===id?'disabled':'')+'>'+label+'</button>').join('')+'</div><p class="dim">Открыто: '+entries.filter(unlocked).length+' / '+entries.length+'</p><div class="codex-grid">'+entries.map((e,i)=>{
+  const ok=unlocked(e),pic=ok?(e.icon?img(e.icon,48):e.sprite?'<img class="px" width="48" height="48" src="'+e.sprite.toDataURL()+'">':''):'<span style="font-size:30px">?</span>';
+  return '<button class="codex-entry" '+(ok?'data-entry="'+i+'"':'disabled')+'>'+pic+'<b>'+(ok?e.name:'???')+'</b><small>'+(ok?(e.section==='evolutions'?'Эволюция':'Открыто'):'Не открыто')+'</small>'+(ok?'<span class="codex-tip">'+e.stats+'</span>':'')+'</button>';
+ }).join('')+'</div><p id="codexDetail" class="dim"></p><button id="codexBack">Назад</button>');
+ document.querySelectorAll('[data-codextab]').forEach(b=>b.onclick=()=>codex(b.dataset.codextab));
+ document.querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>{const e=entries[+b.dataset.entry];$('#codexDetail').textContent=e.name+' — '+e.stats;});
+ $('#codexBack').onclick=menu;
+}
+
 function goldShop(){
  state='menu';$('#hud').hidden=true;
  show(`<h1>Магазин за золото</h1><p>🪙 Золото: ${SAVE.gold}</p><p class="dim">Улучшения действуют для всех персонажей.</p>
