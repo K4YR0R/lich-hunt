@@ -1100,7 +1100,9 @@ function goldShop(){
  show(`<h1>Магазин за золото</h1><p>🪙 Золото: ${SAVE.gold}</p><p class="dim">Улучшения действуют для всех персонажей.</p>
  ${UPGRADES.map(u=>`<div class="info"><div><h3>${u.name} · ${up(u.id)}/${u.max}</h3><p>${u.desc} за уровень</p><button data-up="${u.id}" ${up(u.id)>=u.max||SAVE.gold<upgradeCost(u.id)?'disabled':''}>${up(u.id)>=u.max?'Максимум':'Купить · '+upgradeCost(u.id)+' золота'}</button></div></div>`).join('')}
  <button id="goldBack">Назад</button>`);
- document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,cost=upgradeCost(id);if(up(id)>=10||SAVE.gold<cost)return;SAVE.gold-=cost;SAVE.upgrades[id]=up(id)+1;persist();goldShop()});$('#goldBack').onclick=menu;
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,cost=upgradeCost(id);if(up(id)>=10||SAVE.gold<cost)return;const run=SAVE.run,oldHpLevel=up('hp');SAVE.gold-=cost;SAVE.upgrades[id]=up(id)+1;
+ if(id==='hp'&&run&&run.p){const base=Math.round(CLASSES[run.ci].hp*(1+.2*(run.p.arts?.heart||0)+treeBonus(run.ci).hpm));const before=Math.round(base*(1+.05*oldHpLevel)),after=Math.round(base*(1+.05*up('hp')));run.p.hp=Math.min(after,run.p.hp+after-before);}
+ persist();goldShop()});$('#goldBack').onclick=menu;
 }
 function settings(){
  state='menu';$('#hud').hidden=true;
