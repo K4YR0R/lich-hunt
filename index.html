@@ -345,7 +345,7 @@ const CLASSES=[
 {name:'Алхимик',hp:100,sp:55,perk:'Реагенты: все лужи и облака замедляют врагов.',key:['Великое делание','+40% длительности эффектов'],w:[
  W('a1','Кислотная колба','zone','flask','#6fbf5a',8,2.6,{n:1,r:22,dur:3},'duration','Море кислоты','Огромные лужи разъедают всё','big'),
  W('a2','Взрывная смесь','bomb','bomb','#e8813a',28,1.9,{n:1,r:28,sp:110},'area','Философский огонь','Взрывы оставляют горящую землю','burn'),
- W('a3','Токсичное облако','spray','spray','#8fd66a',14,2.4,{r:64,dur:2.1},'area','Ядовитый аэрозоль','Широкое облако яда','big')]},
+ W('a3','Токсичное облако','spray','spray','#8fd66a',14,2.4,{r:76,dur:2.1},'area','Ядовитый аэрозоль','Широкое облако яда','big')]},
 {name:'Некромант',hp:95,sp:52,perk:'Жатва: убитые иногда восстают скелетами.',key:['Владыка мёртвых','+2 максимальных скелета'],w:[
  W('n1','Призыв скелетов','minion','skull','#efe6d2',10,3,{n:2,dur:5},'multi','Легион мертвецов','Скелеты взрываются при ударе','explode'),
  W('n2','Костяное копьё','proj','spear','#efe6d2',20,1.25,{n:1,sp:190,pierce:3,size:3},'power','Копьё бездны','Пробивает бесконечно','pierce'),
@@ -687,7 +687,7 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
   G.shots.push({x:p.x,y:p.y,vx,vy,lob:1,T,age:0,dmg,r:o.r*area,life:T,c:col,icon:d.icon,opts,fx,spin:1})}break;
  case'boomerang':{const c=fx==='star'?Math.max(4,n):n;for(let i=0;i<c;i++){const a=fx==='star'?i/c*6.283:aim+i*6.283/c;shot(a,{back:1,life:2.4,pierce:999,r:6*area,icon:d.icon,spin:1,rehit:.4,t:0})}break}
  case'orbit':G.zones.push({k:'orbit',w:w.id,n,rad:o.r*Math.min(area,1.8),dmg,t:fx==='always'?w.cdMax+.05:o.dur*s.dur,total:o.dur*s.dur,shrink:d.id==='d3',r:5*area,c:col,a:0,icon:d.icon,opts,hit:new Map()});break;
- case'spray':{const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx),r=o.r*area;G.zones.push({k:'spray',x:p.x,y:p.y,a,r,t:.35,total:.35,tick:0,dmg,c:col,opts});G.zones.push({k:'gasend',x:p.x,y:p.y,a,r:r*.9,half:.7,thick:Math.max(7,r*.12),t:.35+o.dur*s.dur*.5,total:.35+o.dur*s.dur*.5,delay:.35,age:0,tick:0,dmg,c:col,opts});break}
+ case'spray':{const a=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx),r=o.r*area;around(p.x,p.y,16,e=>hurt(e,dmg,opts));G.zones.push({k:'spray',x:p.x,y:p.y,a,r,t:.35,total:.35,tick:0,dmg,c:col,opts});G.zones.push({k:'gasend',x:p.x,y:p.y,a,r:r*.9,half:.7,thick:Math.max(7,r*.12),t:.35+o.dur*s.dur*.5,total:.35+o.dur*s.dur*.5,delay:.35,age:0,tick:0,dmg,c:col,opts});break}
  case'aura':{const r=o.r*area;addFx({k:'ring',x:p.x,y:p.y,r,c:col,t:.3,follow:1});around(p.x,p.y,r,e=>hurt(e,dmg,opts));break}
  case'nova':{const r=o.r*area*(ev?1.4:1);G.zones.push({k:'nova',x:p.x,y:p.y,cur:6,max:r,dmg,c:col,hit:new Set(),opts,t:9});break}
  case'zone':for(let i=0;i<n;i++){const t=pick(G.en.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<150));if(d.id==='d2'&&!t)continue;let x=p.x+R(-Math.max(24,VW*.43),Math.max(24,VW*.43)),y=p.y+R(-Math.max(24,VH*.40),Math.max(24,VH*.40));
