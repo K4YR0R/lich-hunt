@@ -416,7 +416,7 @@ function normalizeGold(){SAVE.gold=Math.max(0,Number(SAVE.gold)||0);if(!SAVE.upg
 const UPGRADES=[{id:'power',name:'Урон',desc:'+5% урона',max:10},{id:'xp',name:'Опыт',desc:'+5% получаемого опыта',max:10},{id:'hp',name:'Здоровье',desc:'+5% максимального здоровья',max:10},{id:'pickup',name:'Дальность подбора опыта',desc:'+10% радиуса подбора опыта',max:10},{id:'regen',name:'Регенерация ОЗ',desc:'+0.5 ОЗ в секунду',max:10}];
 const up=(id)=>Math.max(0,Math.min(10,Number(SAVE.upgrades[id])||0));
 const upgradeCost=(id)=>50+up(id)*50;
-const persist=()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE));return true}catch(e){return false}};
 const SAVE_FORMAT='pixel-survivors-save';
 function exportSave(){
  if(G&&state!=='over')saveRun();
@@ -435,8 +435,9 @@ async function copySave(){
 }
 function validSave(obj){
  if(!obj||typeof obj!=='object')return false;
+ if(obj.format&&obj.format!==SAVE_FORMAT)return false;
  const d=obj.format===SAVE_FORMAT?obj.data:obj;
- return !!d&&typeof d==='object'&&d.pts&&typeof d.pts==='object'&&d.tree&&typeof d.tree==='object'&&d.best&&typeof d.best==='object'&&Number.isFinite(+d.kills)&&Number.isFinite(+d.runs)&&Number.isFinite(+d.wins)&&(!d.run||(typeof d.run==='object'&&Number.isInteger(+d.run.ci)&&+d.run.ci>=0&&+d.run.ci<CLASSES.length&&d.run.p&&Array.isArray(d.run.p.weapons)));
+ return !!d&&typeof d==='object'&&d.pts&&!Array.isArray(d.pts)&&typeof d.pts==='object'&&d.tree&&!Array.isArray(d.tree)&&typeof d.tree==='object'&&d.best&&!Array.isArray(d.best)&&typeof d.best==='object'&&Number.isFinite(+d.kills)&&Number.isFinite(+d.runs)&&Number.isFinite(+d.wins)&&(!d.run||(typeof d.run==='object'&&Number.isInteger(+d.run.ci)&&+d.run.ci>=0&&+d.run.ci<CLASSES.length&&d.run.p&&Array.isArray(d.run.p.weapons)));
 }
 function importSaveText(text){
  let parsed;try{parsed=JSON.parse(text)}catch(e){toast('Файл не является корректным JSON');return}
@@ -446,7 +447,7 @@ function importSaveText(text){
  try{SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false,...data};
   normalizeGold();
   if(G){G=null;state='menu';$('#hud').hidden=true}
-  selected=0;persist();menu();toast('Сохранение успешно загружено')
+  selected=0;const stored=persist();menu();toast(stored?'Сохранение успешно загружено':'Загружено только в память: браузер не разрешил запись')
  }catch(e){toast('Не удалось загрузить сохранение')}
 }
 function chooseSaveFile(){
@@ -537,7 +538,9 @@ function newRun(ci,saved){
  $('#bAdminMobile').hidden=!adminMobileUnlocked;
  G={ci,t:0,kills:0,tb:treeBonus(ci),p:{x:0,y:0,hp:1,level:1,xp:0,arts:{},weapons:[],face:1,fx:1,fy:0,inv:0,moving:false,revived:false},
   en:[],lichSpells:[],shots:[],zones:[],gems:[],drops:[],fx:[],texts:[],mines:[],turrets:[],pets:[],spawnAcc:0,nextElite:45,nextSwarm:70,bosses:0,bossPoints:0,queue:[],shake:0,won:false,saveT:0,cur:null};
- if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,endlessStart:saved.endlessStart??saved.t,endlessNext:saved.endlessNext??((saved.endlessStart??saved.t)+180),paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=G.t+20;G.nextSwarm=G.t+40;G.p.inv=2;G.queue=saved.queue||[];
+ if(saved){Object.assign(G,{t:saved.t,kills:saved.kills,bosses:saved.bosses,bossPoints:saved.bossPoints||0,won:saved.won,endless:!!saved.endless,endlessStart:saved.endlessStart??saved.t,endlessNext:saved.endlessNext??((saved.endlessStart??saved.t)+180),paidPoints:saved.paidPoints||0,paidKills:saved.paidKills||0});Object.assign(G.p,saved.p);G.p.weapons=saved.p.weapons.map(w=>({...w,cdt:0}));G.nextElite=saved.nextElite??G.t+20;G.nextSwarm=saved.nextSwarm??G.t+40;G.spawnAcc=saved.spawnAcc||0;G.p.inv=2;G.queue=saved.queue||[];
+ if(Array.isArray(saved.gems))G.gems=saved.gems.map(g=>({...g,x:G.p.x+g.x,y:G.p.y+g.y}));
+ if(Array.isArray(saved.drops))G.drops=saved.drops.map(d=>({...d,x:G.p.x+d.x,y:G.p.y+d.y}));
  // Restore the exact living enemy population and their remaining health/positions.
  if(Array.isArray(saved.enemyStates)){
   for(const b of saved.enemyStates){
@@ -559,7 +562,7 @@ function newRun(ci,saved){
  if(!saved)toast('Двигайтесь! Оружие бьёт само')
  if(G.queue.length)openChoice()}
 function saveRun(){if(!G||state==='over')return;const p=G.p;SAVE.run={ci:G.ci,t:G.t,kills:G.kills,bosses:G.bosses,bossPoints:G.bossPoints,won:G.won,endless:!!G.endless,endlessStart:G.endlessStart,endlessNext:G.endlessNext,paidPoints:G.paidPoints||0,paidKills:G.paidKills||0,queue:G.queue.slice(),enemyStates:G.en.filter(e=>e.hp>0).map(e=>({type:e.type,boss:e.boss||0,splitChild:!!e.splitChild,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),lichStates:G.en.filter(e=>e.d.boss&&e.hp>0).map(e=>({id:e.boss,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),
- p:{x:0,y:0,hp:p.hp,level:p.level,xp:p.xp,arts:{...p.arts},weapons:p.weapons.map(w=>({id:w.id,lv:w.lv,evo:w.evo})),revived:p.revived}};persist()}
+ gems:G.gems.map(g=>({...g,x:g.x-p.x,y:g.y-p.y})),drops:G.drops.filter(d=>!d.got).map(d=>({...d,x:d.x-p.x,y:d.y-p.y})),nextElite:G.nextElite,nextSwarm:G.nextSwarm,spawnAcc:G.spawnAcc,p:{x:0,y:0,hp:p.hp,level:p.level,xp:p.xp,arts:{...p.arts},weapons:p.weapons.map(w=>({id:w.id,lv:w.lv,evo:w.evo})),revived:p.revived,godMode:!!p.godMode}};persist()}
 let toastT=0;function toast(s){$('#toast').textContent=s;toastT=3}
 
 /* ---------- враги ---------- */
@@ -1082,7 +1085,7 @@ function settings(){
   if(!confirm('Точно стереть ВСЕ данные игры в этом браузере? Сначала убедись, что экспортировал сохранение, если хочешь его оставить.'))return;
   if(!confirm('Последнее подтверждение: весь прогресс будет безвозвратно удалён. Продолжить?'))return;
   SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false};
-  normalizeGold();try{localStorage.removeItem(SAVEKEY)}catch(e){};persist();selected=0;G=null;state='menu';menu();toast('Все данные игры удалены');
+  normalizeGold();let removed=false;try{localStorage.removeItem(SAVEKEY);removed=localStorage.getItem(SAVEKEY)===null}catch(e){};selected=0;G=null;state='menu';menu();toast(removed?'Все данные игры удалены':'Не удалось удалить данные из хранилища браузера');
  };
  $('#bSettingsBack').onclick=menu;
 }
