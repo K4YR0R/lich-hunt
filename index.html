@@ -527,16 +527,22 @@ const TILE=(()=>{const c=document.createElement('canvas');c.width=c.height=256;c
 /* ---------- состояние забега ---------- */
 let G=null,state='menu',selected=0;
 const keys={};let joy=null;
-const PHONE_MODE=matchMedia('(pointer:coarse) and (max-width:700px)').matches;
+const PHONE_MODE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width||innerWidth,screen.height||innerHeight)<=700;
 const FIXED_JOY_KEY='lichHuntFixedJoystick';
 let fixedJoystickEnabled=false;try{fixedJoystickEnabled=localStorage.getItem(FIXED_JOY_KEY)==='1'}catch(e){}
 const fixedJoyEl=$('#fixedJoy'),fixedJoyKnob=$('#fixedJoyKnob');
-function syncFixedJoystick(){const visible=PHONE_MODE&&fixedJoystickEnabled&&state==='play';fixedJoyEl.hidden=!visible;if(!visible&&joy&&joy.fixed)joy=null}
+function syncFixedJoystick(){const visible=PHONE_MODE&&fixedJoystickEnabled&&state==='play';fixedJoyEl.hidden=!visible;if(!visible&&joy&&joy.fixed){joy=null;resetFixedJoyKnob()}}
 function resetFixedJoyKnob(){fixedJoyKnob.style.transform='translate(0px,0px)'}
 fixedJoyEl.addEventListener('pointerdown',e=>{if(state!=='play'||!fixedJoystickEnabled)return;e.preventDefault();e.stopPropagation();const r=fixedJoyEl.getBoundingClientRect();joy={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,dx:0,dy:0,fixed:true};try{fixedJoyEl.setPointerCapture(e.pointerId)}catch(_){}});
 fixedJoyEl.addEventListener('pointermove',e=>{if(!joy||!joy.fixed||joy.id!==e.pointerId)return;e.preventDefault();const r=fixedJoyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,43/(len||1));joy.dx=dx*scale;joy.dy=dy*scale;fixedJoyKnob.style.transform=`translate(${joy.dx}px,${joy.dy}px)`});
 function releaseFixedJoy(e){if(joy&&joy.fixed&&(!e||joy.id===e.pointerId)){joy=null;resetFixedJoyKnob()}}
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])fixedJoyEl.addEventListener(ev,releaseFixedJoy);
+if(!window.PointerEvent){
+ fixedJoyEl.addEventListener('touchstart',e=>{if(state!=='play'||!fixedJoystickEnabled||joy||!e.changedTouches.length)return;const t=e.changedTouches[0],r=fixedJoyEl.getBoundingClientRect();e.preventDefault();joy={id:t.identifier,x:r.left+r.width/2,y:r.top+r.height/2,dx:0,dy:0,fixed:true}},{passive:false});
+ fixedJoyEl.addEventListener('touchmove',e=>{if(!joy||!joy.fixed)return;for(const t of e.changedTouches)if(t.identifier===joy.id){e.preventDefault();const dx=t.clientX-joy.x,dy=t.clientY-joy.y,len=Math.hypot(dx,dy),scale=Math.min(1,43/(len||1));joy.dx=dx*scale;joy.dy=dy*scale;fixedJoyKnob.style.transform=`translate(${joy.dx}px,${joy.dy}px)`;break}},{passive:false});
+ const endFixedTouch=e=>{if(!joy||!joy.fixed)return;for(const t of e.changedTouches)if(t.identifier===joy.id){releaseFixedJoy();break}};
+ fixedJoyEl.addEventListener('touchend',endFixedTouch,{passive:true});fixedJoyEl.addEventListener('touchcancel',endFixedTouch,{passive:true});
+}
 // Не даём встроенным браузерам трактовать движение пальца по игровому экрану
 // как прокрутку страницы или жест закрытия; Pointer Events продолжают работать.
 document.addEventListener('touchmove',e=>{if(state==='play')e.preventDefault()},{capture:true,passive:false});
