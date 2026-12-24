@@ -1002,12 +1002,14 @@ function openAdminPanel(){
  <button id="admLich2">Призвать зелёного Лича</button>
  <button id="admLich3">Призвать красного Лича</button>
  <button id="admChest">Добавить сундук</button>
+ <button id="admItems">Выдать оружие и аксессуары</button>
  <button id="admGold">+9999 золота</button>
  <button id="admDeath">${SAVE.deathUnlocked?'Смерть разблокирована':'Разблокировать Смерть'}</button>
  <button class="main" id="admGod">Режим бога: ВЫКЛ</button>
  </div><p><button id="admClose">Закрыть (Esc)</button></p></div>`);
  const close=()=>{if(state==='admin')resume()};
  $('#admClose').onclick=close;
+ $('#admItems').onclick=()=>openAdminItems();
  $('#admGold').onclick=()=>{if(!G||state!=='admin')return;SAVE.gold+=9999;persist();toast('+9999 золота')};
  const deathBtn=$('#admDeath');deathBtn.disabled=!!SAVE.deathUnlocked;deathBtn.onclick=()=>{SAVE.deathUnlocked=true;persist();deathBtn.disabled=true;deathBtn.textContent='Смерть разблокирована';toast('Смерть открыта в меню героев')};
  const godBtn=$('#admGod');const updateGod=()=>{godBtn.textContent='Режим бога: '+(G.p.godMode?'ВКЛ':'ВЫКЛ');godBtn.style.borderColor=G.p.godMode?'#72ef9b':'';};updateGod();
@@ -1015,6 +1017,18 @@ function openAdminPanel(){
  $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;G.p.level++;G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
  [1,2,3].forEach(id=>$('#admLich'+id).onclick=()=>{if(!G||state!=='admin')return;resume();const e=spawnLich(id);const a=R(0,6.283);e.x=G.p.x+Math.cos(a)*Math.max(90,Math.min(VW,VH)*.55);e.y=G.p.y+Math.sin(a)*Math.max(90,Math.min(VW,VH)*.55);saveRun();toast(['','Призван синий Лич','Призван зелёный Лич','Призван красный Лич'][id])});
  $('#admChest').onclick=()=>{if(!G||state!=='admin')return;const a=R(0,6.283);G.drops.push({k:'chest',x:G.p.x+Math.cos(a)*28,y:G.p.y+Math.sin(a)*28});resume();saveRun();toast('Сундук добавлен')};
+}
+function openAdminItems(){
+ if(!G||state!=='admin')return;
+ const p=G.p;
+ show(`<div class="admin-panel"><h2>Выдача предметов</h2>
+ <p class="dim">Нажмите на предмет, чтобы выдать его или повысить уровень.</p>
+ <h3>Оружие</h3><div class="admin-actions">${Object.values(WMAP).map(d=>{const w=p.weapons.find(x=>x.id===d.id);return `<button data-aw="${d.id}" ${w&&(w.lv>=5||w.evo)?'disabled':''}>${img(d.icon,24)} ${d.name} · ${w?(w.evo?'Эволюция':w.lv+'/5'):'выдать'}</button>`}).join('')}</div>
+ <h3>Аксессуары</h3><div class="admin-actions">${Object.keys(ART).map(id=>{const a=ART[id],lv=p.arts[id]||0;return `<button data-aa="${id}" ${lv>=a[3]?'disabled':''}>${img(a[1],24)} ${a[0]} · ${lv}/${a[3]}</button>`}).join('')}</div>
+ <p><button id="admItemsBack">Назад</button></p></div>`);
+ document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;giveWeapon(b.dataset.aw);inventory();saveRun();openAdminItems()});
+ document.querySelectorAll('[data-aa]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.aa,before=stats().maxhp;p.arts[id]=(p.arts[id]||0)+1;G.s=stats();if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);inventory();saveRun();openAdminItems()});
+ $('#admItemsBack').onclick=()=>{state='play';openAdminPanel()};
 }
 function resume(){state='play';$('#screen').hidden=true}
 function pause(){if(state!=='play')return;state='pause';joy=null;saveRun();const s=stats(),p=G.p;
