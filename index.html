@@ -522,6 +522,9 @@ const TILE=(()=>{const c=document.createElement('canvas');c.width=c.height=256;c
 /* ---------- состояние забега ---------- */
 let G=null,state='menu',selected=0;
 const keys={};let joy=null;
+// Не даём встроенным браузерам трактовать движение пальца по игровому экрану
+// как прокрутку страницы или жест закрытия; Pointer Events продолжают работать.
+document.addEventListener('touchmove',e=>{if(state==='play')e.preventDefault()},{capture:true,passive:false});
 
 // Старые версии iOS Safari могут не отправлять Pointer Events. В таком случае
 // используем Touch Events; на современных браузерах остаётся единый Pointer API.
