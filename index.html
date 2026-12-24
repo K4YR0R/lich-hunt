@@ -76,7 +76,7 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
  .screen button{min-height:44px;touch-action:manipulation}
  .info>div{min-width:min(220px,100%)}
  #stats{gap:9px;font-size:12px;top:calc(env(safe-area-inset-top,0px) + 18px)}
- #inv{gap:2px;max-height:65%;overflow:hidden}
+ #inv{gap:2px;max-height:65%;overflow-y:auto;overflow-x:hidden;pointer-events:auto;overscroll-behavior:contain}
  .tree{gap:4px}.node{font-size:12px;padding:5px 2px}
 }
 @media (pointer:coarse) and (orientation:landscape){
@@ -1143,7 +1143,7 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Arrow'))e
   adminLastAt=Date.now();
   if(adminBuffer==='K4Y'){adminBuffer='';e.preventDefault();openAdminPanel();return}
  }
- if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')resume();else if(state==='admin')resume()}
+ if(e.code==='Escape'||e.code==='KeyP'){if(state==='play')pause();else if(state==='pause')resume();else if(state==='admin'){if($('#admItemsBack'))$('#admItemsBack').click();else resume()}}
  const n=['Digit1','Digit2','Digit3'].indexOf(e.code);if(n>=0&&!e.repeat)choose(n)});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{joy=null;for(const k in keys)keys[k]=false});
