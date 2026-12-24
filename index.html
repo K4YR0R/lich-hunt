@@ -899,7 +899,7 @@ function openChoice(){const kind=G.queue[0];let list=kind==='weapon'?weaponChoic
   show(`<h2>Уровень ${G.p.level}!</h2><p class="dim">${list[0].t==='weapon'?'Выберите оружие':'Выберите артефакт'} (клавиши 1–3)</p><div class="cards">${list.map(cardHTML).join('')}</div>`);
  }
  document.querySelectorAll('.card').forEach(b=>b.onclick=()=>choose(+b.dataset.i))}
-function choose(i){const c=G.cur&&G.cur[i];if(!c||state!=='choice')return;const p=G.p;
+function choose(i){if(state!=='choice'||!G)return;const c=G.cur&&G.cur[i];if(!c)return;const p=G.p;
  if(c.t==='art'){
   discover('artifacts',c.id);const before=stats().maxhp;p.arts[c.id]=c.lv;G.s=stats();
   if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);
@@ -912,7 +912,7 @@ function openChest(){const p=G.p;let title,body,icon;const ready=p.weapons.find(
  else{const list=weaponChoices().filter(c=>c.lv>1);const c=list.length?pick(list):weaponChoices()[0]||artChoices()[0];title='Сундук';
   if(!c){icon='heart';body='<p>Здоровье восстановлено</p>';p.hp=stats().maxhp}
   else if(c.t==='weapon'){giveWeapon(c.id);icon=WMAP[c.id].icon;body=`<h3>${WMAP[c.id].name}</h3><p>Уровень ${c.lv}</p>`}
-  else{discover('artifacts',c.id);p.arts[c.id]=c.lv;icon=ART[c.id][1];body=`<h3>${ART[c.id][0]}</h3><p>Уровень ${c.lv}</p>`}snd('lvl')}
+  else{discover('artifacts',c.id);const before=stats().maxhp;p.arts[c.id]=c.lv;G.s=stats();if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);icon=ART[c.id][1];body=`<h3>${ART[c.id][0]}</h3><p>Уровень ${c.lv}</p>`}snd('lvl')}
  state='chest';joy=null;inventory();saveRun();
  show(`<h2>${title}</h2>${img(icon,96)}${body}<button class="main" id="ok">Забрать</button>`);$('#ok').onclick=()=>{if(G.queue.length)openChoice();else resume()}}
 function inventory(){const p=G.p;let h='';
@@ -1128,7 +1128,7 @@ function openAdminItems(section=''){
 function resume(){state='play';$('#screen').hidden=true}
 function pause(){if(state!=='play')return;state='pause';joy=null;saveRun();const s=stats(),p=G.p;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const weaponItems=p.weapons.map(w=>{const d=WMAP[w.id],art=ART[d.art],ready=evoReady(w);const title=w.evo?d.evo:d.name;const tip=`${title}\n${w.evo?'Эволюционировано':`Уровень ${w.lv}/5`}\n${d.evoText||'Особые свойства оружия.'}\nЭволюция: ${d.name} (5 ур.) + артефакт «${art[0]}» → ${d.evo}${ready?'\nГотово к эволюции: откройте сундук!':''}`;return `<button type="button" class="pause-item" data-tip="${esc(tip)}">${img(w.evo&&d.id==='b1'?'shattered':d.icon,30)}<span><b>${esc(title)}</b><br><small>${w.evo?'Эволюция':'Уровень '+w.lv+'/5'}${ready?' · готово к эволюции':''}</small></span></button>`}).join('');
+ const weaponItems=p.weapons.map(w=>{const d=WMAP[w.id],art=ART[d.art],ready=evoReady(w);const title=w.evo?d.evo:d.name;const tip=`${title}\n${w.evo?'Эволюционировано':`Уровень ${w.lv}/5`}\n${d.evoText||'Особые свойства оружия.'}\nЭволюция: ${d.name} (5 ур.) + артефакт «${art[0]}» → ${d.evo}${ready?'\nГотово к эволюции: откройте сундук!':''}`;return `<button type="button" class="pause-item" data-tip="${esc(tip)}">${img(w.evo&&d.id==='b1'?'shattered':w.evo&&d.id==='b2'?'whirlaxes':d.icon,30)}<span><b>${esc(title)}</b><br><small>${w.evo?'Эволюция':'Уровень '+w.lv+'/5'}${ready?' · готово к эволюции':''}</small></span></button>`}).join('');
  const artItems=Object.keys(p.arts).map(id=>{const a=ART[id];return `<button type="button" class="pause-item" data-tip="${esc(`${a[0]}\n${a[2]}\nУровень ${p.arts[id]}/${a[3]}${a[3]===2?'':' · усиливает характеристики персонажа'}`)}">${img(a[1],30)}<span><b>${esc(a[0])}</b><br><small>Уровень ${p.arts[id]}/${a[3]}</small></span></button>`}).join('');
  show(`<h2>Пауза</h2><p class="dim">Здоровье ${Math.ceil(p.hp)}/${s.maxhp} · Урон ×${s.power.toFixed(2)} · Крит ${Math.round(s.crit*100)}% · Броня ${s.armor} · Уклонение ${Math.round(s.dodge*100)}%</p>
  <div class="info"><div><h3>Оружие</h3><p class="dim">Наведите курсор или нажмите на предмет, чтобы узнать его свойства и эволюцию.</p><div class="pause-items">${weaponItems||'<p class="dim">Пока нет оружия.</p>'}</div></div><div><h3>Артефакты</h3><div class="pause-items">${artItems||'<p class="dim">Пока нет артефактов.</p>'}</div></div></div>
