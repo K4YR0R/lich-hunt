@@ -737,7 +737,7 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  }return true}
 
 /* ---------- обновление ---------- */
-const PLAYER_HITBOX=18;
+const PLAYER_HITBOX=19;
 function playerTouchesCircle(p,x,y,r){const h=PLAYER_HITBOX/2,dx=Math.max(0,Math.abs(p.x-x)-h),dy=Math.max(0,Math.abs(p.y-y)-h);return dx*dx+dy*dy<=r*r;}
 function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),my=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
