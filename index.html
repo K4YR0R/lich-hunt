@@ -1182,7 +1182,6 @@ function patchNotes(){state='menu';$('#hud').hidden=true;show(`<h1>Патчно�
  <button id="patchBack">Назад</button>`);$('#patchBack').onclick=menu;}
 function selectHero(){state='menu';$('#hud').hidden=true;const c=CLASSES[selected],run=SAVE.run;
  show(`<h1 id="gameLogo" style="touch-action:manipulation">Lich Hunt</h1>${adminMobileUnlocked?'<p class="dim">Админ-доступ активирован · кнопка ⚙ появится в забеге</p>':''}<p class="dim">Забегов: ${SAVE.runs} · убито врагов: ${SAVE.kills} · побед: ${SAVE.wins}</p>
- ${run?`<button class="main" id="bCont">Продолжить: ${CLASSES[run.ci].name}, ${fmt(run.t)}, ур. ${run.p.level}</button>`:''}
  <div class="classes">${CLASSES.map((c,i)=>i===11&&!SAVE.deathUnlocked?'':`<div class="hero-choice"><button data-c="${i}" aria-pressed="${i===selected}">${heroImg(i,56)}<b>${c.name}</b></button>${i===selected?'<button class="hero-tree" id="bTree">Дерево навыков</button>':''}</div>`).join('')}</div>
  <div class="info"><div><h3>${c.name}</h3><p>Здоровье ${c.hp} · скорость ${c.sp}</p><p>${c.perk}</p><p class="dim">Рекорд: ${fmt(SAVE.best[selected]||0)} · свободных очков: ${SAVE.pts[selected]||0}</p></div>
  <div>${c.w.map((d,i)=>`<div class="weap">${img(d.icon)}<span>${d.name}${i?'':' (стартовое)'}<br><span class="dim">→ ${d.evo}</span></span></div>`).join('')}</div></div>
