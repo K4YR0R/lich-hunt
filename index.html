@@ -475,6 +475,7 @@ const up=(id)=>Math.max(0,Math.min(10,Number(SAVE.upgrades[id])||0));
 const upgradeCost=(id)=>50+up(id)*50;
 SAVE.codex=SAVE.codex||{monsters:{},weapons:{},evolutions:{},artifacts:{}};
 for(const k of ['monsters','weapons','evolutions','artifacts'])SAVE.codex[k]=SAVE.codex[k]||{};
+function normalizeCodex(){if(!SAVE.codex||typeof SAVE.codex!=='object')SAVE.codex={};for(const k of ['monsters','weapons','evolutions','artifacts'])if(!SAVE.codex[k]||typeof SAVE.codex[k]!=='object')SAVE.codex[k]={};}
 function discover(section,id){const bag=SAVE.codex[section];if(!bag[id]){bag[id]=true;persist();}}
 const persist=()=>{try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE));return true}catch(e){return false}};
 const SAVE_FORMAT='pixel-survivors-save';
@@ -505,7 +506,7 @@ function importSaveText(text){
  const data=parsed.format===SAVE_FORMAT?parsed.data:parsed;
  if(!confirm('Заменить текущий прогресс данными из файла? Текущий прогресс будет перезаписан.'))return;
  try{SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false,...data};
-  normalizeGold();
+  normalizeGold();normalizeCodex();
   if(G){G=null;state='menu';$('#hud').hidden=true}
   selected=0;const stored=persist();menu();toast(stored?'Сохранение успешно загружено':'Загружено только в память: браузер не разрешил запись')
  }catch(e){toast('Не удалось загрузить сохранение')}
@@ -1118,8 +1119,8 @@ function openAdminItems(section=''){
  if(section==='art')items=Object.keys(ART).map(id=>{const a=ART[id],lv=p.arts[id]||0;return `<button data-aa="${id}" ${lv>=a[3]?'disabled':''}>${img(a[1],24)} ${a[0]} · ${lv}/${a[3]}</button>`}).join('');
  show(`<div class="admin-panel"><h2>${titles[section]}</h2><div class="admin-actions">${items}</div><p><button id="admItemsBack">Назад к категориям</button></p></div>`);
  document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;giveWeapon(b.dataset.aw);inventory();saveRun();openAdminItems(section)});
- document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.ae;let w=p.weapons.find(x=>x.id===id);if(!w){w={id,lv:5,evo:true,cdt:0};p.weapons.push(w)}else{w.lv=5;w.evo=true;w.cdt=0}G.s=stats();inventory();saveRun();snd('evo');openAdminItems(section)});
- document.querySelectorAll('[data-aa]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.aa,before=stats().maxhp;p.arts[id]=(p.arts[id]||0)+1;G.s=stats();if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);inventory();saveRun();openAdminItems(section)});
+ document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.ae;discover('weapons',id);discover('evolutions',id);let w=p.weapons.find(x=>x.id===id);if(!w){w={id,lv:5,evo:true,cdt:0};p.weapons.push(w)}else{w.lv=5;w.evo=true;w.cdt=0}G.s=stats();inventory();saveRun();snd('evo');openAdminItems(section)});
+ document.querySelectorAll('[data-aa]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.aa;discover('artifacts',id);const before=stats().maxhp;p.arts[id]=(p.arts[id]||0)+1;G.s=stats();if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);inventory();saveRun();openAdminItems(section)});
  $('#admItemsBack').onclick=()=>openAdminItems();
 }
 function resume(){state='play';$('#screen').hidden=true}
@@ -1230,7 +1231,7 @@ function settings(){
   if(!confirm('Точно стереть ВСЕ данные игры в этом браузере? Сначала убедись, что экспортировал сохранение, если хочешь его оставить.'))return;
   if(!confirm('Последнее подтверждение: весь прогресс будет безвозвратно удалён. Продолжить?'))return;
   SAVE={pts:{},tree:{},best:{},kills:0,runs:0,wins:0,run:null,mute:false};
-  normalizeGold();let removed=false;try{localStorage.removeItem(SAVEKEY);removed=localStorage.getItem(SAVEKEY)===null}catch(e){};selected=0;G=null;state='menu';menu();toast(removed?'Все данные игры удалены':'Не удалось удалить данные из хранилища браузера');
+  normalizeGold();normalizeCodex();let removed=false;try{localStorage.removeItem(SAVEKEY);removed=localStorage.getItem(SAVEKEY)===null}catch(e){};selected=0;G=null;state='menu';menu();toast(removed?'Все данные игры удалены':'Не удалось удалить данные из хранилища браузера');
  };
  $('#bSettingsBack').onclick=menu;
 }
