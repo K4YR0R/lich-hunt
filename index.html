@@ -18,6 +18,10 @@ html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;oversc
 @supports (height:100dvh){html,body{height:100dvh;min-height:100dvh}}
 body{background:var(--night);color:var(--bone);font:16px/1.35 var(--body);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas#game{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;image-rendering:auto;touch-action:none;-webkit-user-select:none;display:block}
+#fixedJoy{position:fixed;z-index:4;left:max(22px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:124px;height:124px;border:3px solid #ffffff55;border-radius:50%;background:#ffffff18;box-shadow:inset 0 0 0 2px #0005;touch-action:none;pointer-events:auto;display:none}
+#fixedJoy::after{content:'';position:absolute;inset:17px;border:2px solid #ffffff25;border-radius:50%}
+#fixedJoyKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:3px solid #ffffffaa;border-radius:50%;background:#e8e5d866;box-shadow:0 3px 8px #0008;pointer-events:none}
+#fixedJoy[hidden]{display:none!important}
 h1,h2,h3{font-family:var(--head);font-weight:700;margin:0;text-wrap:balance;line-height:1.5}
 h1{font-size:clamp(18px,4.2vw,34px);color:var(--gold);text-shadow:4px 4px 0 #7a2f3a}
 h2{font-size:clamp(13px,2.6vw,18px);color:var(--gold)}
@@ -106,7 +110,7 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
 .classes .hero-tree{min-height:34px;padding:6px 4px;flex-shrink:0;border:1px solid var(--gold);border-radius:7px}
 @media(max-width:620px){.hero-choice{min-height:140px;padding:6px}.classes{gap:7px}}
 </style>
-<canvas id="game"></canvas>
+<canvas id="game"></canvas>\n<div id="fixedJoy" hidden aria-label="Фиксированный джойстик"><div id="fixedJoyKnob"></div></div>
 <div id="hud" hidden>
  <div id="xp"><i></i></div>
  <div id="stats"><span id="stTime"></span><span id="stLvl"></span><span id="stKills"></span></div>
@@ -522,6 +526,16 @@ const TILE=(()=>{const c=document.createElement('canvas');c.width=c.height=256;c
 /* ---------- состояние забега ---------- */
 let G=null,state='menu',selected=0;
 const keys={};let joy=null;
+const PHONE_MODE=matchMedia('(pointer:coarse) and (max-width:700px)').matches;
+const FIXED_JOY_KEY='lichHuntFixedJoystick';
+let fixedJoystickEnabled=false;try{fixedJoystickEnabled=localStorage.getItem(FIXED_JOY_KEY)==='1'}catch(e){}
+const fixedJoyEl=$('#fixedJoy'),fixedJoyKnob=$('#fixedJoyKnob');
+function syncFixedJoystick(){const visible=PHONE_MODE&&fixedJoystickEnabled&&state==='play';fixedJoyEl.hidden=!visible;if(!visible&&joy&&joy.fixed)joy=null}
+function resetFixedJoyKnob(){fixedJoyKnob.style.transform='translate(0px,0px)'}
+fixedJoyEl.addEventListener('pointerdown',e=>{if(state!=='play'||!fixedJoystickEnabled)return;e.preventDefault();e.stopPropagation();const r=fixedJoyEl.getBoundingClientRect();joy={id:e.pointerId,x:r.left+r.width/2,y:r.top+r.height/2,dx:0,dy:0,fixed:true};try{fixedJoyEl.setPointerCapture(e.pointerId)}catch(_){}});
+fixedJoyEl.addEventListener('pointermove',e=>{if(!joy||!joy.fixed||joy.id!==e.pointerId)return;e.preventDefault();const r=fixedJoyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,43/(len||1));joy.dx=dx*scale;joy.dy=dy*scale;fixedJoyKnob.style.transform=`translate(${joy.dx}px,${joy.dy}px)`});
+function releaseFixedJoy(e){if(joy&&joy.fixed&&(!e||joy.id===e.pointerId)){joy=null;resetFixedJoyKnob()}}
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])fixedJoyEl.addEventListener(ev,releaseFixedJoy);
 // Не даём встроенным браузерам трактовать движение пальца по игровому экрану
 // как прокрутку страницы или жест закрытия; Pointer Events продолжают работать.
 document.addEventListener('touchmove',e=>{if(state==='play')e.preventDefault()},{capture:true,passive:false});
@@ -977,7 +991,7 @@ function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmooth
   for(let y=0;y<arrow.length;y++)for(let x=0;x<arrow[y].length;x++){const c=colors[arrow[y][x]];if(c){cx.fillStyle=c;cx.fillRect((x-8)*2,(y-7)*2,2,2)}}
   cx.restore();
  }
- if(joy){const k=1/SCALE,l=Math.hypot(joy.dx,joy.dy),m=Math.min(1,30/(l||1));cx.globalAlpha=.35;cx.fillStyle='#fff';cx.beginPath();cx.arc(joy.x*k,joy.y*k,30*k,0,6.283);cx.fill();cx.globalAlpha=.7;cx.beginPath();cx.arc((joy.x+joy.dx*m)*k,(joy.y+joy.dy*m)*k,13*k,0,6.283);cx.fill();cx.globalAlpha=1}}
+ if(joy&&!joy.fixed){const k=1/SCALE,l=Math.hypot(joy.dx,joy.dy),m=Math.min(1,30/(l||1));cx.globalAlpha=.35;cx.fillStyle='#fff';cx.beginPath();cx.arc(joy.x*k,joy.y*k,30*k,0,6.283);cx.fill();cx.globalAlpha=.7;cx.beginPath();cx.arc((joy.x+joy.dx*m)*k,(joy.y+joy.dy*m)*k,13*k,0,6.283);cx.fill();cx.globalAlpha=1}}
 const fmt=t=>`${String(t/60|0).padStart(2,'0')}:${String(t%60|0).padStart(2,'0')}`;
 function hud(){$('#stTime').textContent=fmt(G.t);$('#stLvl').textContent='УР '+G.p.level;$('#stKills').textContent='☠ '+G.kills;$('#xp i').style.width=G.p.xp/need(G.p.level)*100+'%';$('#bSnd').textContent=SAVE.mute?'×':'♪'}
 
@@ -1112,6 +1126,7 @@ function goldShop(){
 function settings(){
  state='menu';$('#hud').hidden=true;
  show(`<h1>Настройки</h1>
+ ${PHONE_MODE?`<div class="info"><div><h3>Управление</h3><p>Фиксированный джойстик остаётся в левом нижнем углу во время игры.</p><button id="bFixedJoy" aria-pressed="${fixedJoystickEnabled}">${fixedJoystickEnabled?'Отключить фиксированный джойстик':'Включить фиксированный джойстик'}</button></div></div>`:''}
  <div class="info"><div><h3>Сохранение прогресса</h3>
  <p>Игра автоматически сохраняет прогресс в этом браузере. Чтобы перенести его на другое устройство, скачайте файл или скопируйте текст.</p>
  <p class="dim">Забегов: ${SAVE.runs} · убито врагов: ${SAVE.kills} · побед: ${SAVE.wins}${SAVE.run?` · есть незавершённый забег (${fmt(SAVE.run.t)})`:''}</p></div></div>
@@ -1119,6 +1134,7 @@ function settings(){
  <div class="info"><div><h3>Удаление данных</h3><p>Удаляет весь прогресс в этом браузере: открытые навыки, очки, рекорды, статистику и текущий забег. Это действие нельзя отменить.</p></div></div>
  <div class="row"><button id="bWipe" style="border-color:#d8434e;color:#ff9b9b">Стереть все данные</button></div>
  <button class="main" id="bSettingsBack">Назад</button>`);
+ if(PHONE_MODE)$('#bFixedJoy').onclick=()=>{fixedJoystickEnabled=!fixedJoystickEnabled;try{localStorage.setItem(FIXED_JOY_KEY,fixedJoystickEnabled?'1':'0')}catch(e){};settings()};
  $('#bSaveExport').onclick=downloadSave;$('#bSaveCopy').onclick=copySave;$('#bSaveImport').onclick=chooseSaveFile;
  $('#bWipe').onclick=()=>{
   if(!confirm('Точно стереть ВСЕ данные игры в этом браузере? Сначала убедись, что экспортировал сохранение, если хочешь его оставить.'))return;
@@ -1172,7 +1188,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,e=>{if(joy&&
 window.addEventListener('beforeunload',()=>saveRun());window.addEventListener('pagehide',()=>saveRun());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveRun()});
 $('#bPause').onclick=e=>{e.target.blur();pause()};$('#bSnd').onclick=e=>{SAVE.mute=!SAVE.mute;persist();e.target.blur()};
 let last=performance.now(),lastHud=0;
-function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;syncFixedJoystick();
  if(!document.hidden){if(state==='play'&&G){let remaining=dt;while(remaining>0&&state==='play'){const step=Math.min(remaining,1/60);update(step);remaining-=step}}draw();if(G&&now-lastHud>=100){hud();lastHud=now}}
  requestAnimationFrame(loop)}
 menu();requestAnimationFrame(loop);
