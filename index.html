@@ -1145,6 +1145,7 @@ function enterMobileFullscreen(){
  }
 }
 const PATCH_NOTES=[
+ {version:'Вихрь секир — масштабирование характеристик',items:['Увеличена длительность торнадо: базовое время теперь дополнительно зависит от характеристики длительности эффектов.','Скорость атаки сокращает интервал между залпами топоров.','Количество снарядов увеличивает число топоров в каждом залпе.','Площадь действия увеличивает радиус контактного урона и размер топоров.','Скорость снарядов повышает скорость полёта топоров и высоту их подброса.','Сила атаки и критический шанс влияют на урон торнадо и выбрасываемых топоров.']},
  {version:'Деревья навыков и баланс',items:[
  'Переработаны деревья навыков всех персонажей: финальные улучшения веток получили индивидуальные бонусы и названия.',
  'Сохранены стоимость навыков и накопленный прогресс.',
@@ -1166,7 +1167,7 @@ function menu(){state='menu';$('#hud').hidden=true;const c=CLASSES[selected],run
  <div class="classes">${CLASSES.map((c,i)=>i===11&&!SAVE.deathUnlocked?'':`<div class="hero-choice"><button data-c="${i}" aria-pressed="${i===selected}">${heroImg(i,56)}<b>${c.name}</b></button>${i===selected?'<button class="hero-tree" id="bTree">Дерево навыков</button>':''}</div>`).join('')}</div>
  <div class="info"><div><h3>${c.name}</h3><p>Здоровье ${c.hp} · скорость ${c.sp}</p><p>${c.perk}</p><p class="dim">Рекорд: ${fmt(SAVE.best[selected]||0)} · свободных очков: ${SAVE.pts[selected]||0}</p></div>
  <div>${c.w.map((d,i)=>`<div class="weap">${img(d.icon)}<span>${d.name}${i?'':' (стартовое)'}<br><span class="dim">→ ${d.evo}</span></span></div>`).join('')}</div></div>
- <details style="margin:12px auto;max-width:620px;text-align:left;border:1px solid #536078;border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;color:#a8d8ff;font-weight:bold">📜 Патчноуты</summary>${PATCH_NOTES.map((p,i)=>`<div style="margin-top:8px"><b>Патч №${PATCH_NOTES.length-i} · ${p.version}</b><ul style="margin:4px 0;padding-left:20px;font-size:13px">${p.items.map(t=>`<li>${t}</li>`).join('')}</ul>${i===0?'<p style="color:#a8d8ff;font-weight:bold;font-size:13px">Последнее обновление!</p>':''}</div>`).join('')}</details>
+ <details style="margin:12px auto;max-width:620px;text-align:left;border:1px solid #536078;border-radius:8px;padding:8px 12px"><summary style="cursor:pointer;color:#a8d8ff;font-weight:bold">📜 Патчноуты</summary>${PATCH_NOTES.slice(0,5).map((p,i)=>`<div style="margin-top:8px"><b>Патч №${PATCH_NOTES.length-i} · ${p.version}</b><ul style="margin:4px 0;padding-left:20px;font-size:13px">${p.items.map(t=>`<li>${t}</li>`).join('')}</ul>${i===0?'<p style="color:#a8d8ff;font-weight:bold;font-size:13px">Последнее обновление!</p>':''}</div>`).join('')}</details>
  <div class="row"><button class="main" id="bStart">В бой</button><button id="bGold">🪙 Магазин за золото · ${SAVE.gold}</button><button id="bHelp">Как играть</button><button id="bSettings">Настройки</button></div>`);
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selected=+b.dataset.c;const y=$('#screen').scrollTop;menu();$('#screen').scrollTop=y});
  $('#bStart').onclick=function(){if(SAVE.run&&!this.dataset.sure){this.dataset.sure=1;this.textContent='Начать заново? Сохранённый забег пропадёт';return}enterMobileFullscreen();newRun(selected)};
