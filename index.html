@@ -682,8 +682,8 @@ function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  case'proj':if(!target)return false;for(let i=0;i<n;i++)shot(aim+(i-(n-1)/2)*.16,{boom:o.boom?o.boom*area*(ev?1.5:1):(fx==='explode'?20:0),icon:d.icon==='spear'?'spear':null,thorn:d.id==='d1',arrow:d.id==='s1'});break;
  case'daggers':if(fx==='star')for(let i=0;i<n+6;i++)shot(i/(n+6)*6.283+G.t,{arrow:1});else{const a=Math.atan2(p.fy,p.fx);for(let i=0;i<n;i++)shot(a+(i-(n-1)/2)*.1,{arrow:1})}break;
  case'shotgun':if(!target)return false;for(let i=0;i<n+2;i++)shot(aim+R(-.45,.45),{life:.55*s.dur,boom:fx==='explode'?16:0});break;
- case'bomb':for(let i=0;i<n;i++){const t=pick(G.en);if(!t)return false;const tx=t.x-p.x,ty=t.y-p.y,l=Math.hypot(tx,ty)||1,dist=Math.min(l,130),T=dist/o.sp+.15;
-  G.shots.push({x:p.x,y:p.y,vx:tx/l*dist/T,vy:ty/l*dist/T,lob:1,T,age:0,dmg,r:o.r*area,life:T,c:col,icon:d.icon,opts,fx,spin:1})}break;
+ case'bomb':for(let i=0;i<n;i++){const t=pick(G.en);if(!t)return false;const tx=t.x-p.x,ty=t.y-p.y,l=Math.hypot(tx,ty)||1,dist=Math.min(l,130),T=dist/o.sp+.15;let vx=tx/l*dist/T,vy=ty/l*dist/T;if(d.id==='a2'&&Math.random()<.5){const move=Math.min(l,(t.sp||0)*(t.slow>0?.5:1)*Math.max(0,T-Math.max(0,t.frz||0))),drift=(1-Math.pow(.01,T))/(-Math.log(.01)),ang=R(0,Math.PI*2),offset=R(2,8);vx=(tx/l*move+tx+(t.kx||0)*drift+Math.cos(ang)*offset)/T;vy=(ty/l*move+ty+(t.ky||0)*drift+Math.sin(ang)*offset)/T;}
+  G.shots.push({x:p.x,y:p.y,vx,vy,lob:1,T,age:0,dmg,r:o.r*area,life:T,c:col,icon:d.icon,opts,fx,spin:1})}break;
  case'boomerang':{const c=fx==='star'?Math.max(4,n):n;for(let i=0;i<c;i++){const a=fx==='star'?i/c*6.283:aim+i*6.283/c;shot(a,{back:1,life:2.4,pierce:999,r:6*area,icon:d.icon,spin:1,rehit:.4,t:0})}break}
  case'orbit':G.zones.push({k:'orbit',w:w.id,n,rad:o.r*Math.min(area,1.8),dmg,t:fx==='always'?w.cdMax+.05:o.dur*s.dur,total:o.dur*s.dur,shrink:d.id==='d3',r:5*area,c:col,a:0,icon:d.icon,opts,hit:new Map()});break;
  case'aura':{const r=o.r*area;addFx({k:'ring',x:p.x,y:p.y,r,c:col,t:.3,follow:1});around(p.x,p.y,r,e=>hurt(e,dmg,opts));break}
