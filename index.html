@@ -88,6 +88,13 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
  .cards{grid-template-columns:repeat(3,1fr)}
 }
 
+/* Desktop inventory on the right, with larger icons. */
+@media (pointer:fine){
+ #inv{left:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 88px);align-items:flex-end}
+ #inv .slot{padding:3px 6px;gap:8px}
+ #inv .slot img{width:36px;height:36px}
+ #inv .pips{font-size:14px}
+}
 /* Larger in-game inventory on touch devices */
 @media (pointer:coarse){
  #inv{left:max(8px,env(safe-area-inset-left));gap:4px;max-height:70%}
@@ -519,7 +526,7 @@ function resize(){
  const vv=window.visualViewport;
  const w=Math.max(1,Math.round(vv?.width||document.documentElement.clientWidth||innerWidth||800));
  const h=Math.max(1,Math.round(vv?.height||document.documentElement.clientHeight||innerHeight||600));
- SCALE=Math.max(1.2,Math.min(w,h)/250)*1.10;if(touchDevice)SCALE*=1.20;VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
+ SCALE=Math.max(1.2,Math.min(w,h)/250)*1.10;if(touchDevice)SCALE*=1.20;else SCALE*=1.15;VW=Math.ceil(w/SCALE);VH=Math.ceil(h/SCALE);
  const dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
  cx.setTransform(dpr,0,0,dpr,0,0);cx.imageSmoothingEnabled=false;
 }
