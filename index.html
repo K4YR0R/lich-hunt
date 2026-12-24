@@ -1061,9 +1061,11 @@ function openAdminItems(){
  show(`<div class="admin-panel"><h2>Выдача предметов</h2>
  <p class="dim">Нажмите на предмет, чтобы выдать его или повысить уровень.</p>
  <h3>Оружие</h3><div class="admin-actions">${Object.values(WMAP).map(d=>{const w=p.weapons.find(x=>x.id===d.id);return `<button data-aw="${d.id}" ${w&&(w.lv>=5||w.evo)?'disabled':''}>${img(d.icon,24)} ${d.name} · ${w?(w.evo?'Эволюция':w.lv+'/5'):'выдать'}</button>`}).join('')}</div>
+ <h3>Эволюционированное оружие</h3><div class="admin-actions">${Object.values(WMAP).map(d=>{const w=p.weapons.find(x=>x.id===d.id);return `<button data-ae="${d.id}" ${w&&w.evo?'disabled':''}>${img(d.icon,24)} ${d.evo} · ${w&&w.evo?'получено':'выдать'}</button>`}).join('')}</div>
  <h3>Аксессуары</h3><div class="admin-actions">${Object.keys(ART).map(id=>{const a=ART[id],lv=p.arts[id]||0;return `<button data-aa="${id}" ${lv>=a[3]?'disabled':''}>${img(a[1],24)} ${a[0]} · ${lv}/${a[3]}</button>`}).join('')}</div>
  <p><button id="admItemsBack">Назад</button></p></div>`);
  document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;giveWeapon(b.dataset.aw);inventory();saveRun();openAdminItems()});
+ document.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.ae;let w=p.weapons.find(x=>x.id===id);if(!w){w={id,lv:5,evo:true,cdt:0};p.weapons.push(w)}else{w.lv=5;w.evo=true;w.cdt=0}G.s=stats();inventory();saveRun();snd('evo');openAdminItems()});
  document.querySelectorAll('[data-aa]').forEach(b=>b.onclick=()=>{if(state!=='admin')return;const id=b.dataset.aa,before=stats().maxhp;p.arts[id]=(p.arts[id]||0)+1;G.s=stats();if(G.s.maxhp>before)p.hp=Math.min(G.s.maxhp,p.hp+G.s.maxhp-before);inventory();saveRun();openAdminItems()});
  $('#admItemsBack').onclick=()=>{state='play';openAdminPanel()};
 }
