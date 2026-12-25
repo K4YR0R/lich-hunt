@@ -615,7 +615,7 @@ function stats(){const p=G.p,c=CLASSES[G.ci],t=G.tb,a=id=>p.arts[id]||0,ci=G.ci,
   dodge:Math.min(.6,.04*a('dodge')+(ci===2&&key?.22:0)),vamp:.04*a('vamp'),magnet:30*(1+.35*a('magnet')),xp:1+.1*a('wisdom')+t.xp,move:c.sp*(1+.09*a('boots')+t.move+(ci===8&&key?.1:0)),luck:.12*a('luck')};
  if(ci===10){s.regen+=.3;s.area+=.15+(key?.25:0)}
  
- const lv=Math.max(0,p.level-1);s.power+=.01*lv;s.maxhp=Math.round(s.maxhp*(1+.01*lv));s.cd=Math.max(.35,s.cd*(1-Math.min(.25,.003*lv))/(1+Math.min(.10,.005*lv)));s.power+=.05*up('power');s.xp+=.05*up('xp');s.maxhp=Math.round(s.maxhp*(1+.05*up('hp')));s.magnet*=1+.1*up('pickup');s.regen+=.5*up('regen');if(ci===0)s.power+=Math.max(0,1-p.hp/s.maxhp)*(key?.9:.4);s.crit=Math.min(1,s.crit);
+ const lv=Math.max(0,p.level-1);s.power+=.01*lv;s.maxhp=Math.round(s.maxhp*(1+.01*lv));s.cd=Math.max(.35,s.cd*(1-Math.min(.25,.003*lv))/(1+Math.min(.10,(.10/29)*lv)));s.power+=.05*up('power');s.xp+=.05*up('xp');s.maxhp=Math.round(s.maxhp*(1+.05*up('hp')));s.magnet*=1+.1*up('pickup');s.regen+=.5*up('regen');if(ci===0)s.power+=Math.max(0,1-p.hp/s.maxhp)*(key?.9:.4);s.crit=Math.min(1,s.crit);
  return s}
 
 function newRun(ci,saved){
