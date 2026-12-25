@@ -114,6 +114,8 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
  #inv .pips{font-size:11px}
  #inv .sep{height:5px}
 }
+/* Preserve the original aspect ratio of codex sprites. */
+.codex-entry img{width:48px;height:48px;max-width:100%;object-fit:contain;object-position:center;flex-shrink:0;image-rendering:pixelated}
 /* Portrait mobile codex: a vertically scrolling, single-column list. */
 @media (pointer:coarse) and (orientation:portrait){
  #screen:has(.codex-grid){overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
