@@ -746,7 +746,7 @@ function aroundTall(x,y,r,fn){const rx=r+14,ry=r*3.4+14;for(let i=Math.floor((x-
 function nearest(x,y,max=260,skip){let best=null,bd=max*max;for(const e of G.en){if(e.hp<=0||skip&&skip.has(e))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;best=e}}return best}
 
 function hurt(e,dmg,o={}){if(e.hp<=0)return;const s=G.s;let crit=Math.random()<s.crit;dmg*=0.9*s.power*(crit?s.critm:1)*R(.9,1.1);e.hp-=dmg;e.flash=.09;
- if(o.kx!==undefined&&!e.d.boss){const k=o.k||50,l=Math.hypot(o.kx,o.ky)||1;e.kx=o.kx/l*k;e.ky=o.ky/l*k}
+ if(o.kx!==undefined&&!e.d.boss){const k=(o.k||50)*(e.d.elite?.35:1),l=Math.hypot(o.kx,o.ky)||1;e.kx=o.kx/l*k;e.ky=o.ky/l*k}
  if(o.slow)e.slow=Math.max(e.slow,o.slow*s.dur);if(o.freeze&&!e.d.boss&&!e.d.elite)e.frz=Math.max(e.frz,o.freeze*s.dur);
  if(o.heal&&Math.random()<.06)heal(1);
  if(G.texts.length<60&&(crit||Math.random()<.6))G.texts.push({x:e.x,y:e.y-e.r,v:Math.round(dmg),t:.6,c:crit?'#f2c53d':'#fff'});
