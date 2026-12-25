@@ -702,7 +702,7 @@ function director(dt){const t=G.t;
  if(t>G.nextElite){G.nextElite+=Math.max(18,45-t/30);const el=t<150?'orc':t<330?pick(['orc','golem']):pick(['orc','golem','demon','demon']);const n=Math.min(8,1+(t/240|0));for(let i=0;i<n;i++)spawn(el);toast('Приближается сильный враг')}
  const bt=[240,480,720];if(G.bosses<3&&t>bt[G.bosses]){const id=++G.bosses;spawnLich(id);toast(id===3?'ФИНАЛЬНЫЙ ЛИЧ!':'Лич восстал из могилы!',true)}}
 function spawnLich(id){spawn('lich',undefined,undefined,[1,2.2,3.5][id-1]);const e=G.en[G.en.length-1];e.boss=id;e.ability=[0,5,6,7.5][id];if(id===3){e.patternIndex=0;e.patternCd=8.5;}
- if(id===1){e.sp*=1.15;e.dmg*=.9}else if(id===2){e.sp*=1.2075;e.dmg*=1.2}else{e.sp*=1.15;e.dmg*=1.1}return e}
+ if(id===1){e.sp*=1.15;e.dmg*=.9}else if(id===2){e.sp*=1.2075;e.dmg*=1.2}else{e.sp*=1.15;e.dmg*=1.3}return e}
 const LICH_COLORS=['','#54aaff','#65df69','#ff5353'];
 // Три отдельные палитры личей: цвет мантии и светящиеся глаза соответствуют их стихии.
 function tintLich(src,robe,glow){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);const im=x.getImageData(0,0,c.width,c.height),d=im.data;
@@ -871,7 +871,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
    // Режим бога полностью блокирует периодический урон от обеих луж.
    if(p.godMode){z.wasInside=true;z.nextHitAt=G.t+interval;continue;}
    if(!z.wasInside||G.t>=(z.nextHitAt||0)){
-    const damage=z.k==='lichfire'?Math.max(1,G.s.maxhp*.05-G.s.armor):Math.max(1,G.s.maxhp*.085-G.s.armor);
+    const damage=z.k==='lichfire'?Math.max(1,G.s.maxhp*.07-G.s.armor):Math.max(1,G.s.maxhp*.085-G.s.armor);
     p.hp=Math.max(0,p.hp-damage);
     z.nextHitAt=G.t+interval;G.killer='lich';G.shake=.12;snd('hurt');burst(p.x,p.y,z.k==='lichfire'?'#ff7138':'#65df69',3);
    }
