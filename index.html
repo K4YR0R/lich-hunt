@@ -745,7 +745,14 @@ function kill(e){discover('monsters',e.type==='lich'?'lich'+(e.boss||1):e.type);
  burst(e.x,e.y,col,e.type==='firegolem'?3:e.d.elite||e.d.boss?24:5,e.type==='firegolem'?18:e.d.elite?110:60);addFx({k:'ghost',x:e.x,y:e.y,a:E[e.type],t:.25});
  if(Math.random()<(e.d.boss?1:e.d.elite?.35:.12))G.drops.push({k:'gold',x:e.x-5,y:e.y+4,v:e.d.boss?25:e.d.elite?5:1});
  const gemChance=e.d.boss?0.65:0.70;
- const eliteGem=()=>Math.min(GEMS.length-1,(e.type==='gascloud'||e.type==='firegolem'?0:e.d.gem)+(Math.random()<0.65?1:0));
+ // Elite gems follow the most common living ordinary enemy, with a chance of one tier higher.
+ const eliteGem=()=>{
+  const counts=Array(GEMS.length).fill(0);
+  for(const mob of G.en)if(mob.hp>0&&!mob.d.elite&&!mob.d.boss)counts[mob.d.gem]++;
+  let base=0;for(let i=1;i<counts.length;i++)if(counts[i]>counts[base])base=i;
+  if(!counts.some(Boolean))base=G.t<100?0:1;
+  return Math.min(GEMS.length-1,base+(Math.random()<0.65?1:0));
+ };
  if(e.type!=='firegolem'){if(e.d.elite&&!e.d.boss)dropGem(e.x,e.y,eliteGem());else if(Math.random()<gemChance)dropGem(e.x,e.y,e.type==='gascloud'?0:e.d.gem);}else if(e.splitChild)dropGem(e.x,e.y,eliteGem());
  if(e.type==='firegolem'&&!e.splitChild){for(let i=0;i<2;i++){const a=i*Math.PI+R(-.28,.28),child=spawn('firegolem',e.x+Math.cos(a)*10,e.y+Math.sin(a)*10,.5);child.splitChild=true;child.drawScale=.095;}}
  if(e.d.elite && e.type!=='gascloud' && e.type!=='firegolem' && Math.random()<0.5)G.drops.push({k:'chest',x:e.x+8,y:e.y});
