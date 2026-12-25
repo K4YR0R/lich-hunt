@@ -117,12 +117,12 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
 /* Portrait mobile codex: a vertically scrolling, single-column list. */
 @media (pointer:coarse) and (orientation:portrait){
  #screen:has(.codex-grid){overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
- .codex-grid{display:flex;flex-direction:column;gap:6px;width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;box-sizing:border-box;touch-action:pan-y}
- .codex-entry{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;justify-content:stretch;justify-items:start;text-align:left;gap:2px 8px;min-height:60px;width:100%;max-width:100%;box-sizing:border-box;padding:6px;white-space:normal;overflow-wrap:anywhere;touch-action:pan-y}
+ .codex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;max-width:100%;overflow-x:hidden;overflow-y:visible;box-sizing:border-box;touch-action:pan-y}
+ .codex-entry{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:4px;min-height:90px;min-width:0;width:100%;max-width:100%;box-sizing:border-box;padding:6px;white-space:normal;overflow-wrap:anywhere;touch-action:pan-y}
  .codex-entry>img,.codex-entry>span:not(.codex-tip){grid-column:1;grid-row:1 / 4;justify-self:center}
  .codex-entry>b{grid-column:2;grid-row:1}
  .codex-entry>small{grid-column:2;grid-row:2}
- .codex-entry .codex-tip,.codex-entry:hover .codex-tip,.codex-entry:focus-visible .codex-tip{display:block;position:static;grid-column:2;grid-row:3;width:auto;max-width:100%;padding:0;border:0;background:none;pointer-events:none;overflow-wrap:anywhere}
+ .codex-entry .codex-tip,.codex-entry:hover .codex-tip,.codex-entry:focus-visible .codex-tip{display:block;position:static;width:auto;max-width:100%;padding:0;border:0;background:none;pointer-events:none;overflow-wrap:anywhere;text-align:center}
  #screen:has(.codex-grid) .row{flex-wrap:wrap}
 }
 /* Скрытая админ-панель */
