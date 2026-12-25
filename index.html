@@ -1232,6 +1232,7 @@ function selectHero(){state='menu';$('#hud').hidden=true;const c=CLASSES[selecte
  <div>${c.w.map((d,i)=>`<div class="weap">${img(d.icon)}<span>${d.name}${i?'':' (стартовое)'}<br><span class="dim">→ ${d.evo}</span></span></div>`).join('')}</div></div>
  <div class="row"><button class="main" id="bStart">Начать забег</button><button id="bBackMenu">Назад</button></div>`);
  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{selected=+b.dataset.c;const y=$('#screen').scrollTop;selectHero();$('#screen').scrollTop=y});
+ $('#bTree').onclick=()=>tree(selected);
  $('#bStart').onclick=function(){if(SAVE.run&&!this.dataset.sure){this.dataset.sure=1;this.textContent='Начать заново? Сохранённый забег пропадёт';return}enterMobileFullscreen();newRun(selected)};
  $('#bBackMenu').onclick=menu;
 }
