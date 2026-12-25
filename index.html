@@ -612,10 +612,10 @@ function stats(){const p=G.p,c=CLASSES[G.ci],t=G.tb,a=id=>p.arts[id]||0,ci=G.ci,
  const s={power:1+.12*a('power')+t.power+(ci===6?.15:0),cd:Math.max(.35,1-.08*a('haste')-t.cd),area:1+.12*a('area')+t.area,swift:1+.15*a('swift'),
   dur:1+.15*a('duration')+(ci===4&&key?.4:0),multi:a('multi')+(ci===6&&key?1:0),maxhp:Math.round(c.hp*(1+.2*a('heart')+t.hpm)),regen:.6*a('regen')+t.regen+(ci===9?.5:0),
   armor:2*a('armor')+t.armor+(ci===1?2:0),crit:.05+.08*a('crit')+t.crit+(ci===7?.1:0)+(ci===8?.08:0)+.04*a('luck')+(ci===8&&key?.25:0),critm:ci===7&&key?3:2,
-  dodge:Math.min(.6,.04*a('dodge')+(ci===2&&key?.22:0)),vamp:.04*a('vamp'),magnet:26*(1+.35*a('magnet')),xp:1+.1*a('wisdom')+t.xp,move:c.sp*(1+.09*a('boots')+t.move+(ci===8&&key?.1:0)),luck:.12*a('luck')};
+  dodge:Math.min(.6,.04*a('dodge')+(ci===2&&key?.22:0)),vamp:.04*a('vamp'),magnet:36*(1+.35*a('magnet')),xp:1+.1*a('wisdom')+t.xp,move:c.sp*(1+.09*a('boots')+t.move+(ci===8&&key?.1:0)),luck:.12*a('luck')};
  if(ci===10){s.regen+=.3;s.area+=.15+(key?.25:0)}
  
- s.power+=.05*up('power');s.xp+=.05*up('xp');s.maxhp=Math.round(s.maxhp*(1+.05*up('hp')));s.magnet*=1+.1*up('pickup');s.regen+=.5*up('regen');if(ci===0)s.power+=Math.max(0,1-p.hp/s.maxhp)*(key?.9:.4);s.crit=Math.min(1,s.crit);
+ const lv=Math.max(0,p.level-1);s.power+=.01*lv;s.maxhp=Math.round(s.maxhp*(1+.01*lv));s.move*=1+.003*lv;s.power+=.05*up('power');s.xp+=.05*up('xp');s.maxhp=Math.round(s.maxhp*(1+.05*up('hp')));s.magnet*=1+.1*up('pickup');s.regen+=.5*up('regen');if(ci===0)s.power+=Math.max(0,1-p.hp/s.maxhp)*(key?.9:.4);s.crit=Math.min(1,s.crit);
  return s}
 
 function newRun(ci,saved){
@@ -886,8 +886,8 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  if(p.hp<=0){if(G.ci===9&&G.tb.key&&!p.revived){p.revived=true;p.hp=s.maxhp/2;p.inv=3;explode(p.x,p.y,90,80,'#fff3b0');toast('Чудо! Вы воскресли')}else{endRun(false);return}}
  if(G.queue.length&&state==='play')openChoice()}
 
-const need=l=>Math.round(5+l*4+l*l*.35);
-function gainXp(v){const p=G.p;p.xp+=v;while(p.xp>=need(p.level)){p.xp-=need(p.level);p.level++;p.inv=Math.max(p.inv,1);p.levelBlink=1;G.queue.push(p.level%3===0?'weapon':'art')}}
+const need=l=>Math.round((5+l*4+l*l*.35)*(1-.35*Math.max(0,1-(l-1)/14)));
+function gainXp(v){const p=G.p;p.xp+=v;while(p.xp>=need(p.level)){p.xp-=need(p.level);p.level++;const oldMax=G.s.maxhp;G.s=stats();p.hp=Math.min(G.s.maxhp,p.hp+Math.max(0,G.s.maxhp-oldMax));p.inv=Math.max(p.inv,1);p.levelBlink=1;G.queue.push(p.level%3===0?'weapon':'art')}}
 
 /* ---------- выбор наград и эволюции ---------- */
 const evoReady=w=>!w.evo&&w.lv>=5&&G.p.arts[WMAP[w.id].art];
@@ -1129,7 +1129,7 @@ function openAdminPanel(){
  const deathBtn=$('#admDeath');deathBtn.disabled=!!SAVE.deathUnlocked;deathBtn.onclick=()=>{SAVE.deathUnlocked=true;persist();deathBtn.disabled=true;deathBtn.textContent='Смерть разблокирована';toast('Смерть открыта в меню героев')};
  const godBtn=$('#admGod');const updateGod=()=>{godBtn.textContent='Режим бога: '+(G.p.godMode?'ВКЛ':'ВЫКЛ');godBtn.style.borderColor=G.p.godMode?'#72ef9b':'';};updateGod();
  godBtn.onclick=()=>{if(!G||state!=='admin')return;G.p.godMode=!G.p.godMode;if(G.p.godMode)G.p.hp=stats().maxhp;updateGod();saveRun();toast(G.p.godMode?'Режим бога включён':'Режим бога выключен')};
- $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;G.p.level++;G.p.inv=Math.max(G.p.inv,1);G.p.levelBlink=1;G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
+ $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;const oldMax=G.s.maxhp;G.p.level++;G.s=stats();G.p.hp=Math.min(G.s.maxhp,G.p.hp+Math.max(0,G.s.maxhp-oldMax));G.p.inv=Math.max(G.p.inv,1);G.p.levelBlink=1;G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
  [1,2,3].forEach(id=>$('#admLich'+id).onclick=()=>{if(!G||state!=='admin')return;resume();const e=spawnLich(id);const a=R(0,6.283);e.x=G.p.x+Math.cos(a)*Math.max(90,Math.min(VW,VH)*.55);e.y=G.p.y+Math.sin(a)*Math.max(90,Math.min(VW,VH)*.55);saveRun();toast(['','Призван синий Лич','Призван зелёный Лич','Призван красный Лич'][id])});
  $('#admChest').onclick=()=>{if(!G||state!=='admin')return;const a=R(0,6.283);G.drops.push({k:'chest',x:G.p.x+Math.cos(a)*28,y:G.p.y+Math.sin(a)*28});resume();saveRun();toast('Сундук добавлен')};
 }
