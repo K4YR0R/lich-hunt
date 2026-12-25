@@ -887,7 +887,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  if(G.queue.length&&state==='play')openChoice()}
 
 const need=l=>Math.round(5+l*4+l*l*.35);
-function gainXp(v){const p=G.p;p.xp+=v;while(p.xp>=need(p.level)){p.xp-=need(p.level);p.level++;G.queue.push(p.level%3===0?'weapon':'art')}}
+function gainXp(v){const p=G.p;p.xp+=v;while(p.xp>=need(p.level)){p.xp-=need(p.level);p.level++;p.inv=Math.max(p.inv,.3);G.queue.push(p.level%3===0?'weapon':'art')}}
 
 /* ---------- выбор наград и эволюции ---------- */
 const evoReady=w=>!w.evo&&w.lv>=5&&G.p.arts[WMAP[w.id].art];
@@ -1127,7 +1127,7 @@ function openAdminPanel(){
  const deathBtn=$('#admDeath');deathBtn.disabled=!!SAVE.deathUnlocked;deathBtn.onclick=()=>{SAVE.deathUnlocked=true;persist();deathBtn.disabled=true;deathBtn.textContent='Смерть разблокирована';toast('Смерть открыта в меню героев')};
  const godBtn=$('#admGod');const updateGod=()=>{godBtn.textContent='Режим бога: '+(G.p.godMode?'ВКЛ':'ВЫКЛ');godBtn.style.borderColor=G.p.godMode?'#72ef9b':'';};updateGod();
  godBtn.onclick=()=>{if(!G||state!=='admin')return;G.p.godMode=!G.p.godMode;if(G.p.godMode)G.p.hp=stats().maxhp;updateGod();saveRun();toast(G.p.godMode?'Режим бога включён':'Режим бога выключен')};
- $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;G.p.level++;G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
+ $('#admLevel').onclick=()=>{if(!G||state!=='admin')return;G.p.level++;G.p.inv=Math.max(G.p.inv,.3);G.queue.push(G.p.level%3===0?'weapon':'art');saveRun();openChoice()};
  [1,2,3].forEach(id=>$('#admLich'+id).onclick=()=>{if(!G||state!=='admin')return;resume();const e=spawnLich(id);const a=R(0,6.283);e.x=G.p.x+Math.cos(a)*Math.max(90,Math.min(VW,VH)*.55);e.y=G.p.y+Math.sin(a)*Math.max(90,Math.min(VW,VH)*.55);saveRun();toast(['','Призван синий Лич','Призван зелёный Лич','Призван красный Лич'][id])});
  $('#admChest').onclick=()=>{if(!G||state!=='admin')return;const a=R(0,6.283);G.drops.push({k:'chest',x:G.p.x+Math.cos(a)*28,y:G.p.y+Math.sin(a)*28});resume();saveRun();toast('Сундук добавлен')};
 }
