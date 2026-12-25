@@ -664,7 +664,7 @@ function newRun(ci,saved){
  if(G.queue.length)openChoice()}
 function saveRun(){if(!G||state==='over')return;const p=G.p;SAVE.run={ci:G.ci,t:G.t,kills:G.kills,bosses:G.bosses,bossPoints:G.bossPoints,lichKills:G.lichKills||0,won:G.won,endless:!!G.endless,endlessStart:G.endlessStart,endlessNext:G.endlessNext,paidPoints:G.paidPoints||0,paidKills:G.paidKills||0,queue:G.queue.slice(),enemyStates:G.en.filter(e=>e.hp>0).map(e=>({type:e.type,boss:e.boss||0,splitChild:!!e.splitChild,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),lichStates:G.en.filter(e=>e.d.boss&&e.hp>0).map(e=>({id:e.boss,ratio:e.hp/e.max,dx:e.x-p.x,dy:e.y-p.y})),
  gems:G.gems.map(g=>({...g,x:g.x-p.x,y:g.y-p.y})),drops:G.drops.filter(d=>!d.got).map(d=>({...d,x:d.x-p.x,y:d.y-p.y})),nextElite:G.nextElite,nextSwarm:G.nextSwarm,spawnAcc:G.spawnAcc,p:{x:0,y:0,hp:p.hp,level:p.level,xp:p.xp,arts:{...p.arts},weapons:p.weapons.map(w=>({id:w.id,lv:w.lv,evo:w.evo})),revived:p.revived,godMode:!!p.godMode}};persist()}
-let toastT=0;function toast(s){$('#toast').textContent=s;toastT=3}
+let toastT=0,toastPriorityT=0;function toast(s,priority=false){if(!priority&&toastPriorityT>0)return;if(priority)toastPriorityT=4;$('#toast').textContent=s;toastT=priority?4:3}
 
 /* ---------- враги ---------- */
 function spawn(type,x,y,mult=1){const d=ENEMY[type],m=G.t/60;if(x===undefined){const a=R(0,6.283),r=Math.hypot(VW,VH)/2+14;x=G.p.x+Math.cos(a)*r;y=G.p.y+Math.sin(a)*r}
@@ -700,7 +700,7 @@ function director(dt){const t=G.t;
  if(t>G.nextSwarm){G.nextSwarm+=60;const type=t<200?'bat':'ghost',n=Math.round(Math.min(28+t/8,80)*(.55+.45*Math.min(1,t/480))*openingFactor*lateSpawnFactor),r=Math.hypot(VW,VH)/2;
   for(let i=0;i<n;i++){const a=i/n*6.283;spawn(type,G.p.x+Math.cos(a)*r,G.p.y+Math.sin(a)*r,.7)}toast('Огромная волна!')}
  if(t>G.nextElite){G.nextElite+=Math.max(18,45-t/30);const el=t<150?'orc':t<330?pick(['orc','golem']):pick(['orc','golem','demon','demon']);const n=Math.min(8,1+(t/240|0));for(let i=0;i<n;i++)spawn(el);toast('Приближается сильный враг')}
- const bt=[240,480,720];if(G.bosses<3&&t>bt[G.bosses]){const id=++G.bosses;spawnLich(id);toast(id===3?'ФИНАЛЬНЫЙ ЛИЧ!':'Лич восстал из могилы!')}}
+ const bt=[240,480,720];if(G.bosses<3&&t>bt[G.bosses]){const id=++G.bosses;spawnLich(id);toast(id===3?'ФИНАЛЬНЫЙ ЛИЧ!':'Лич восстал из могилы!',true)}}
 function spawnLich(id){spawn('lich',undefined,undefined,[1,2.2,3.5][id-1]);const e=G.en[G.en.length-1];e.boss=id;e.ability=[0,5,6,7.5][id];if(id===3){e.patternIndex=0;e.patternCd=8.5;}
  if(id===1){e.sp*=1.15;e.dmg*=.9}else if(id===2){e.sp*=1.2075;e.dmg*=1.2}else{e.sp*=1.15;e.dmg*=1.1}return e}
 const LICH_COLORS=['','#54aaff','#65df69','#ff5353'];
@@ -788,7 +788,7 @@ function explode(x,y,r,dmg,color,o={}){addFx({k:'ring',x,y,r,c:color,t:.28,fill:
 function fire(w){const d=WMAP[w.id],o=d.o,s=G.s,p=G.p,ev=w.evo,fx=ev?d.fx:null;
  const dmg=d.dmg*(1+.22*(w.lv-1))*(ev?(d.id.startsWith('d')?1.5:2.1):1);const area=s.area*(ev?(d.id.startsWith('d')?1.1:1.3):1)*(1+.05*(w.lv-1))*(fx==='big'?1.5:1);
  const n=(o.n||1)+s.multi+(w.lv>=3?1:0)*(d.type!=='chain'&&d.type!=='turret')+(ev?2:0)+(G.ci===3&&G.tb.key&&['turret','mine','boomerang'].includes(d.type)?1:0);
- const opts={freeze:fx==='freeze'?(d.id==='b3'?.2:1.6):0,heal:fx==='heal',slow:(o.slow||G.ci===4&&['zone','aura'].includes(d.type))?1:0};
+ const opts={freeze:fx==='freeze'?(d.id==='b3'?.3:1.6):0,heal:fx==='heal',slow:(o.slow||G.ci===4&&['zone','aura'].includes(d.type))?1:0};
  const col=d.id==='b3'?(ev?'#ffb347':'#c5f2ff'):ev?'#ffd75e':d.color,target=nearest(p.x,p.y);
  const aim=target?Math.atan2(target.y-p.y,target.x-p.x):Math.atan2(p.fy,p.fx);
  const shot=(a,extra)=>G.shots.push({x:p.x,y:p.y-2,vx:Math.cos(a)*o.sp*s.swift,vy:Math.sin(a)*o.sp*s.swift,dmg,r:(o.size||3)*area*(ev?(d.id==='d1'?.8:1.3):1),pierce:fx==='pierce'?999:(o.pierce||0)+(ev?3:0),life:1.6*s.dur,c:col,hit:new Set(),opts,fx,ang:a,...extra});
@@ -904,7 +904,7 @@ function update(dt){const p=G.p;G.t+=dt;const s=G.s=stats();
  for(const t of G.texts){t.t-=dt;t.y-=16*dt}
  G.en=G.en.filter(e=>e.hp>0);G.shots=G.shots.filter(b=>b.life>0);G.zones=G.zones.filter(z=>z.t>0);G.mines=G.mines.filter(m=>m.t>0);G.turrets=G.turrets.filter(m=>m.t>0);G.pets=G.pets.filter(m=>m.t>0);
  G.gems=G.gems.filter(g=>!g.got);G.drops=G.drops.filter(d=>!d.got);G.fx=G.fx.filter(f=>f.t>0);G.texts=G.texts.filter(t=>t.t>0);
- G.shake-=dt;toastT-=dt;if(toastT<=0)$('#toast').textContent='';
+ G.shake-=dt;toastT-=dt;toastPriorityT=Math.max(0,toastPriorityT-dt);if(toastT<=0)$('#toast').textContent='';
  G.saveT+=dt;if(G.saveT>5){G.saveT=0;saveRun()}
  if(p.hp<=0){if(G.ci===9&&G.tb.key&&!p.revived){p.revived=true;p.hp=s.maxhp/2;p.inv=3;explode(p.x,p.y,90,80,'#fff3b0');toast('Чудо! Вы воскресли')}else{endRun(false);return}}
  if(G.queue.length&&state==='play')openChoice()}
