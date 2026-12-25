@@ -122,7 +122,7 @@ img.px{image-rendering:pixelated}.hero-sprite{image-rendering:auto}
  .codex-entry>img,.codex-entry>span:not(.codex-tip){grid-column:1;grid-row:1 / 4;justify-self:center}
  .codex-entry>b{grid-column:2;grid-row:1}
  .codex-entry>small{grid-column:2;grid-row:2}
- .codex-entry .codex-tip,.codex-entry:hover .codex-tip,.codex-entry:focus-visible .codex-tip{display:block;position:static;width:auto;max-width:100%;padding:0;border:0;background:none;pointer-events:none;overflow-wrap:anywhere;text-align:center}
+ .codex-entry .codex-tip,.codex-entry:hover .codex-tip,.codex-entry:focus-visible .codex-tip{display:none;position:static;width:auto;max-width:100%;padding:0;border:0;background:none;pointer-events:none;overflow-wrap:anywhere;text-align:center}
  #screen:has(.codex-grid) .row{flex-wrap:wrap}
 }
 /* Скрытая админ-панель */
@@ -1293,10 +1293,10 @@ function codex(tab){
  const unlocked=e=>!!SAVE.codex[e.section]?.[e.key];
  show('<h1>Бестиарий</h1><div class="row">'+tabs.map(([id,label])=>'<button data-codextab="'+id+'" '+(tab===id?'disabled':'')+'>'+label+'</button>').join('')+'</div><p class="dim">Открыто: '+entries.filter(unlocked).length+' / '+entries.length+'</p><div class="codex-grid">'+entries.map((e,i)=>{
   const ok=unlocked(e),pic=ok?(e.icon?img(e.icon,48):e.sprite?'<img class="px" width="48" height="48" src="'+e.sprite.toDataURL()+'">':''):'<span style="font-size:30px">?</span>';
-  return '<button class="codex-entry" '+(ok?'data-entry="'+i+'"':'disabled')+'>'+pic+'<b>'+(ok?e.name:'???')+'</b><small>'+(ok?(e.section==='evolutions'?'Эволюция':'Открыто'):'Не открыто')+'</small>'+(ok?'<span class="codex-tip">'+e.stats+'</span>':'')+'</button>';
- }).join('')+'</div><p id="codexDetail" class="dim"></p><button id="codexBack">Назад</button>');
+  return '<button class="codex-entry" '+(ok?'data-entry="'+i+'"':'disabled')+'>'+pic+'<b>'+(ok?e.name:'???')+'</b><small>'+(ok?(e.section==='evolutions'?'Эволюция':'Открыто'):'Не открыто')+'</small>'+''+'</button>';
+ }).join('')+'</div><button id="codexBack">Назад</button>');
  document.querySelectorAll('[data-codextab]').forEach(b=>b.onclick=()=>codex(b.dataset.codextab));
- document.querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>{const e=entries[+b.dataset.entry];$('#codexDetail').textContent=e.name+' — '+e.stats;});
+ document.querySelectorAll('[data-entry]').forEach(b=>{b.setAttribute('aria-expanded','false');b.onclick=()=>{const e=entries[+b.dataset.entry],wasOpen=b.getAttribute('aria-expanded')==='true';document.querySelectorAll('[data-entry]').forEach(x=>{x.setAttribute('aria-expanded','false');x.querySelector('.codex-tip')?.remove();});if(!wasOpen){const tip=document.createElement('span');tip.className='codex-tip';tip.style.cssText='display:block;position:static;width:auto;max-width:100%;padding:4px;border:0;background:none;pointer-events:none;overflow-wrap:anywhere;text-align:center';tip.textContent=e.stats;b.appendChild(tip);b.setAttribute('aria-expanded','true');}};});
  $('#codexBack').onclick=menu;
 }
 
