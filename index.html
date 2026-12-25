@@ -923,6 +923,24 @@ function inventory(){const p=G.p;let h='';
  for(const id in p.arts)h+=`<div class="slot">${img(ART[id][1],24)}<span class="nm">${ART[id][0]}</span><span class="pips">${p.arts[id]}</span></div>`;
  $('#inv').innerHTML=h}
 
+// Keep CPU-side copies of sprite canvases: mobile browsers may discard their
+// backing stores when the tab is suspended.
+const spriteBackups=new Map();
+function rememberSprite(s){
+ if(!(s instanceof HTMLCanvasElement)||s===cv||spriteBackups.has(s))return;
+ try{const x=s.getContext('2d');if(x&&s.width&&s.height)spriteBackups.set(s,x.getImageData(0,0,s.width,s.height));}catch(_){}
+}
+function rememberSpriteTree(obj,seen=new Set()){
+ if(!obj||typeof obj!=='object'||seen.has(obj))return;
+ seen.add(obj);
+ if(obj instanceof HTMLCanvasElement){rememberSprite(obj);return;}
+ for(const v of Object.values(obj))rememberSpriteTree(v,seen);
+}
+function restoreSprites(){
+ for(const [s,data] of spriteBackups){
+  try{const x=s.getContext('2d');if(x)x.putImageData(data,0,0);}catch(_){}
+ }
+}
 /* ---------- отрисовка ---------- */
 function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmoothingEnabled=false;cx.fillStyle='#22313a';cx.fillRect(0,0,VW,VH);
  const time=performance.now()/1000;const p=G?G.p:{x:time*12,y:time*5};
@@ -930,7 +948,7 @@ function draw(){cx.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);cx.imageSmooth
  for(let x=-((camx%256)+256)%256;x<VW;x+=256)for(let y=-((camy%256)+256)%256;y<VH;y+=256)cx.drawImage(TILE,x,y,256.01,256.01);
  if(!G)return;const X=v=>v-camx,Y=v=>v-camy;
  const circle=(x,y,r,c,a,fill)=>{if(x<camx-r-3||x>camx+VW+r+3||y<camy-r-3||y>camy+VH+r+3)return;cx.globalAlpha=a;cx.beginPath();cx.arc(X(x),Y(y),Math.max(1,r),0,6.283);if(fill){cx.fillStyle=c;cx.fill()}else{cx.strokeStyle=c;cx.lineWidth=2;cx.stroke()}cx.globalAlpha=1};
- const put=(s,x,y,rot=0,sc=1)=>{const pad=Math.max(s.width,s.height)*sc;if(x<camx-pad||x>camx+VW+pad||y<camy-pad||y>camy+VH+pad)return;if(!rot&&sc===1){cx.drawImage(s,X(x-s.width/2),Y(y-s.height/2));return}cx.save();cx.translate(X(x),Y(y));cx.rotate(rot);cx.scale(sc,sc);cx.drawImage(s,-s.width/2,-s.height/2);cx.restore()};
+ const put=(s,x,y,rot=0,sc=1)=>{rememberSprite(s);const pad=Math.max(s.width,s.height)*sc;if(x<camx-pad||x>camx+VW+pad||y<camy-pad||y>camy+VH+pad)return;if(!rot&&sc===1){cx.drawImage(s,X(x-s.width/2),Y(y-s.height/2));return}cx.save();cx.translate(X(x),Y(y));cx.rotate(rot);cx.scale(sc,sc);cx.drawImage(s,-s.width/2,-s.height/2);cx.restore()};
  const shadow=(x,y,r)=>{cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(X(x),Y(y),r,r*.4,0,0,6.283);cx.fill()};
  for(const z of G.lichSpells){const c=LICH_COLORS[z.id],progress=z.fired?1:clamp(1-z.t/(z.delay||1),0,1),pulse=.75+.25*Math.sin(time*16);
   // Круг заранее ставится в точку, где находился игрок в момент начала подготовки, и больше не перемещается.
@@ -1295,5 +1313,17 @@ let last=performance.now(),lastHud=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;syncFixedJoystick();
  if(!document.hidden&&state==='play'&&G){let remaining=dt;while(remaining>0&&state==='play'){const step=Math.min(remaining,1/60);update(step);if(G&&G.winAt!=null&&G.t>=G.winAt&&state==='play'){G.winAt=null;endRun(true)}remaining-=step}draw();if(G&&now-lastHud>=100){hud();lastHud=now}}
  requestAnimationFrame(loop)}
+// Cache static art before the browser can suspend the tab.
+for(const art of [HEROES,E,LICH_LOOKS,ICON,TILE,FIRE_FIST_FRAMES])rememberSpriteTree(art);
+for(const art of [CHEST,HEART,MAGNET,TURRET])rememberSprite(art);
+function recoverGameGraphics(){
+ if(document.hidden)return;
+ restoreSprites();
+ last=performance.now();lastHud=0;
+ if(state==='play'&&G)draw();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverGameGraphics()});
+window.addEventListener('pageshow',recoverGameGraphics);
+cv.addEventListener('contextrestored',recoverGameGraphics);
 menu();requestAnimationFrame(loop);
 </script>
