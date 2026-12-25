@@ -673,11 +673,10 @@ function director(dt){const t=G.t;
  }
 
  const pool=t<40?['bat','slime']:t<100?['bat','slime','skel','wolf']:t<200?['slime','skel','zombie','bat','wolf','mush']:t<340?['skel','zombie','ghost','wolf','mush','knight','wisp']:['zombie','ghost','skel','wolf','mush','knight','wisp','ghost'];
- // Fewer enemies early on; smoothly return to the original spawn rate by 120 seconds.
- const earlySpawn=.35+.25*Math.min(1,Math.max(0,t/120))+.20*Math.min(1,Math.max(0,(t-120)/120))+.20*Math.min(1,Math.max(0,(t-240)/240));
- // Additional early-game reduction, fading out by 120 seconds.
- const openingFactor=.5+.5*clamp(t/120,0,1);
- // Reduce ordinary enemies and swarms by up to 30% after the opening.
+ // Smooth spawn curve: more action in minute one, less in minute two.
+ // The existing late-game reduction remains unchanged.
+ const openingFactor=1;
+ const earlySpawn=.50+.12*clamp(t/60,0,1)+.03*clamp((t-60)/60,0,1)+.15*clamp((t-120)/120,0,1)+.20*clamp((t-240)/240,0,1);
  const lateSpawnFactor=1-.30*clamp((t-120)/60,0,1);
  G.spawnAcc+=dt*Math.min(1.3+t/28,16)*earlySpawn*openingFactor*lateSpawnFactor;
  while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pick(pool))}
