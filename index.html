@@ -677,7 +677,7 @@ function director(dt){const t=G.t;
  // The existing late-game reduction remains unchanged.
  const openingFactor=1;
  const earlySpawn=.50+.12*clamp(t/60,0,1)+.03*clamp((t-60)/60,0,1)+.15*clamp((t-120)/120,0,1)+.20*clamp((t-240)/240,0,1);
- const lateSpawnFactor=1-.30*clamp((t-120)/60,0,1);
+ const lateSpawnFactor=(1-.30*clamp((t-120)/60,0,1))*(1-.35*clamp((t-180)/30,0,1));
  G.spawnAcc+=dt*Math.min(1.3+t/28,16)*earlySpawn*openingFactor*lateSpawnFactor;
  while(G.spawnAcc>=1){G.spawnAcc--;if(G.en.length<320)spawn(pick(pool))}
  if(t>G.nextSwarm){G.nextSwarm+=60;const type=t<200?'bat':'ghost',n=Math.round(Math.min(28+t/8,80)*(.55+.45*Math.min(1,t/480))*openingFactor*lateSpawnFactor),r=Math.hypot(VW,VH)/2;
