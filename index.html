@@ -928,7 +928,7 @@ function inventory(){const p=G.p;let h='';
 const spriteBackups=new Map();
 function rememberSprite(s){
  if(!(s instanceof HTMLCanvasElement)||s===cv||spriteBackups.has(s))return;
- try{const x=s.getContext('2d');if(x&&s.width&&s.height)spriteBackups.set(s,x.getImageData(0,0,s.width,s.height));}catch(_){}
+ try{const x=s.getContext('2d');if(x&&s.width&&s.height){const data=x.getImageData(0,0,s.width,s.height);spriteBackups.set(s,data);s.addEventListener('contextrestored',()=>{try{x.putImageData(data,0,0)}catch(_){}});}}catch(_){}
 }
 function rememberSpriteTree(obj,seen=new Set()){
  if(!obj||typeof obj!=='object'||seen.has(obj))return;
