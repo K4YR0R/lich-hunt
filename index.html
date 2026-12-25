@@ -476,7 +476,7 @@ SAVE.gold=Math.max(0,Number(SAVE.gold)||0); SAVE.upgrades=SAVE.upgrades||{};
 function normalizeGold(){SAVE.gold=Math.max(0,Number(SAVE.gold)||0);if(!SAVE.upgrades||typeof SAVE.upgrades!=='object')SAVE.upgrades={};}
 const UPGRADES=[{id:'power',name:'Урон',desc:'+5% урона',max:10},{id:'xp',name:'Опыт',desc:'+5% получаемого опыта',max:10},{id:'hp',name:'Здоровье',desc:'+5% максимального здоровья',max:10},{id:'pickup',name:'Дальность подбора опыта',desc:'+10% радиуса подбора опыта',max:10},{id:'regen',name:'Регенерация ОЗ',desc:'+0.5 ОЗ в секунду',max:10}];
 const up=(id)=>Math.max(0,Math.min(10,Number(SAVE.upgrades[id])||0));
-const upgradeCost=(id)=>50+up(id)*50;
+const upgradeCost=(id)=>50+Math.min(up(id),4)*25+Math.max(0,up(id)-4)*50;
 SAVE.codex=SAVE.codex||{monsters:{},weapons:{},evolutions:{},artifacts:{}};
 for(const k of ['monsters','weapons','evolutions','artifacts'])SAVE.codex[k]=SAVE.codex[k]||{};
 function normalizeCodex(){if(!SAVE.codex||typeof SAVE.codex!=='object')SAVE.codex={};for(const k of ['monsters','weapons','evolutions','artifacts'])if(!SAVE.codex[k]||typeof SAVE.codex[k]!=='object')SAVE.codex[k]={};}
